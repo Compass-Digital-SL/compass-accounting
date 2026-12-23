@@ -1,0 +1,38 @@
+---
+// One sale followed from the invoice to a decision. The brass line joins the same amount across four documents.
+import { months } from '../data/figures';
+const max = 512800;
+---
+<section class="tr sage" aria-labelledby="tr">
+  <div class="wrap">
+    <div class="intro"><h2 id="tr">One sale, followed all the way.</h2><p class="lead">Every figure in your accounts began as something that happened. Our work is to keep the two connected, so that a total can always be taken back to its invoice, and an invoice can always be found in the total.</p></div>
+    <ol>
+      <li><div class="doc"><p class="t">Invoice INV-0088</p><dl><div><dt>40 chairs at 3,200</dt><dd>128,000</dd></div><div><dt>Delivery</dt><dd>20,000</dd></div></dl></div><p class="hit"><span>Total due</span><b>148,000</b></p><div class="foot"><p>12 June</p></div>
+        <div class="say"><h3>It happens</h3><p>A customer buys. The invoice is the evidence, so it is numbered and kept.</p></div></li>
+      <li><div class="doc"><p class="t">Sales ledger, June</p><dl><div><dt>INV-0087</dt><dd>96,400</dd></div></dl></div><p class="hit"><span>INV-0088</span><b>148,000</b></p><div class="foot"><dl><div><dt>INV-0089</dt><dd>61,250</dd></div></dl></div>
+        <div class="say"><h3>It is recorded</h3><p>The sale goes into the books in the month it belongs to, with the invoice number beside it.</p></div></li>
+      <li><div class="doc"><p class="t">Profit or loss</p><p class="note">Revenue for the year is the sum of every invoice in the ledger.</p></div><p class="hit"><span>In revenue</span><b>4,812,600</b></p><div class="foot"><p>Year ended 31 March</p></div>
+        <div class="say"><h3>It is added up</h3><p>The total goes into statements that you, your bank and the tax office can rely on.</p></div></li>
+      <li><div class="doc"><p class="t">Monthly report</p><svg viewBox="0 0 230 62" aria-hidden="true">{months.map(([m, v], i) => <rect x={i * 19.4} y={62 - v / max * 58} width="15" height={v / max * 58} fill={m === 'Jun' ? '#8F7038' : '#B9CBBB'} />)}</svg></div><p class="hit"><span>June</span><b>418,300</b></p><div class="foot"><p>Order timber for August?</p></div>
+        <div class="say"><h3>It helps you decide</h3><p>Now the number answers a question. You choose with the facts in front of you.</p></div></li>
+    </ol>
+    <p class="muted small">Illustrative documents and figures.</p>
+  </div>
+</section>
+<style>
+  .tr { padding-block: var(--space); overflow: clip; } .intro { display: grid; gap: 1.25rem 4rem; margin-bottom: clamp(2.5rem, 5vw, 4.5rem); }
+  ol { display: grid; gap: 2.25rem; position: relative; } li { position: relative; display: grid; grid-template-rows: auto auto auto auto; }
+  .doc, .hit, .foot { background: var(--white); padding-inline: 1.25rem; } .doc { padding-top: 1.2rem; padding-bottom: .9rem; } .foot { padding-block: .8rem 1.1rem; font-size: .9375rem; color: var(--muted); }
+  .t { font: 600 1.25rem/1.1 var(--serif); color: var(--evergreen); padding-bottom: .7rem; margin-bottom: .6rem; border-bottom: 1px solid var(--line); } dl div { display: flex; justify-content: space-between; gap: 1rem; font-size: .9375rem; padding-block: .2rem; font-variant-numeric: tabular-nums; } .note { font-size: .9375rem; line-height: 1.5; color: var(--muted); } svg { width: 100%; height: auto; margin-top: .4rem; }
+  .hit { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; padding-block: .6rem .5rem; font-size: .9375rem; } .hit b { font: 400 1.75rem/1 var(--serif); color: var(--evergreen); font-variant-numeric: lining-nums; } .hit::before { content: ''; position: absolute; inset: auto 0 0; height: 2px; background: #8F7038; }
+  .say { padding-top: 1.25rem; } h3 { margin-bottom: .4rem; } .say p { max-width: 38ch; } .small { font-size: .9375rem; margin-top: 2rem; }
+  @media (max-width: 599px) { li:not(:last-child)::after { content: ''; position: absolute; left: 1.25rem; bottom: -1.9rem; height: 1.5rem; border-left: 2px solid #8F7038; } }
+  @media (min-width: 600px) { ol { grid-template-columns: 1fr 1fr; gap: 3rem 1.75rem; } li { grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; } ol { row-gap: 0; } .say { padding-bottom: 2.5rem; } li:nth-child(odd) .hit::after { content: ''; position: absolute; bottom: 0; left: 100%; width: 1.75rem; height: 2px; background: #8F7038; } }
+  @media (min-width: 900px) { .intro { grid-template-columns: 7fr 5fr; align-items: end; } }
+  @media (min-width: 1080px) { ol { grid-template-columns: repeat(4, 1fr); } .say { padding-bottom: 0; } li:nth-child(even):not(:last-child) .hit::after { content: ''; position: absolute; bottom: 0; left: 100%; width: 1.75rem; height: 2px; background: #8F7038; } li:last-child .hit::after { content: ''; position: absolute; bottom: -4px; right: -5px; width: 10px; height: 10px; border-radius: 50%; background: #8F7038; } }
+  @media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+    ol { view-timeline: --tr block; } .hit::before, .hit::after { animation: draw linear both; animation-timeline: --tr; transform-origin: left; }
+    li:nth-child(1) .hit::before { animation-range: entry 30% entry 55%; } li:nth-child(1) .hit::after, li:nth-child(2) .hit::before { animation-range: entry 55% entry 75%; } li:nth-child(2) .hit::after, li:nth-child(3) .hit::before { animation-range: entry 75% entry 95%; } li:nth-child(3) .hit::after, li:nth-child(4) .hit::before, li:last-child .hit::after { animation-range: entry 95% cover 55%; }
+    @keyframes draw { from { scale: 0 1; } }
+  } }
+</style>

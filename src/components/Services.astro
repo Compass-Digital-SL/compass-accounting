@@ -1,0 +1,43 @@
+---
+// Services arranged by how often the work happens, which is also how clients meet it.
+import { services, service } from '../data/services';
+import Figure from './Figure.astro';
+const groups = [
+  { when: 'Through the week', slugs: ['bookkeeping-and-accounting'] },
+  { when: 'Every month', slugs: ['payroll', 'management-reporting'] },
+  { when: 'Every year', slugs: ['financial-statements', 'tax-compliance-and-planning'] },
+];
+const all = service('outsourced-finance'), listed = [...groups.flatMap((g) => g.slugs), all.slug];
+if (services.some((s) => !listed.includes(s.slug))) throw new Error('Add the new service to a group in Services.astro');
+const { level = 3 } = Astro.props; const H = `h${level + 1}` as 'h4', G = `h${level}` as 'h3';
+---
+<div class="svc">
+  {groups.map((g) => (
+    <div class="grp"><G class="when">{g.when}</G>
+      {g.slugs.map((x) => { const s = service(x), dark = x === 'bookkeeping-and-accounting'; return (
+        <article class:list={['card', x, { dark, green: dark }]}>
+          <div class="txt"><H class="name"><a href={`/services/${s.slug}/`}>{s.name}</a></H><p>{s.short}</p></div>
+          <div class="pic"><Figure name={s.figure} alt={s.figureAlt} dark={dark} /></div>
+          <span class="link" aria-hidden="true">See what is included</span>
+        </article>); })}
+    </div>
+  ))}
+  <div class="grp full"><G class="when">All of it</G>
+    <article class="card dark wide"><div class="txt"><H class="name"><a href={`/services/${all.slug}/`}>{all.name}</a></H><p>{all.short}</p><span class="link" aria-hidden="true">See what is included</span></div><div class="pic"><Figure name={all.figure} alt={all.figureAlt} dark /></div></article>
+  </div>
+</div>
+<style>
+  .svc { display: grid; gap: 2.5rem 1.5rem; } .grp { display: grid; gap: 1.5rem; align-content: start; grid-template-rows: auto; }
+  .when { font: 500 1.0625rem/1.3 var(--sans); letter-spacing: 0; color: var(--ink); padding-bottom: .7rem; border-bottom: 1.5px solid var(--ink); }
+  .card { position: relative; display: flex; flex-direction: column; padding: clamp(1.2rem, 2vw, 2rem); background: var(--white); } .card.management-reporting { background: var(--sage); } .card.tax-compliance-and-planning { background: #EBE4D2; }
+  .card.dark { background: var(--forest); } .card.wide { background: var(--evergreen); }
+  .name { font: 400 clamp(1.8rem, 1.55rem + .9vw, 2.3rem)/1.02 var(--serif); letter-spacing: -.01em; color: var(--evergreen); margin-bottom: .6rem; } .dark .name { color: var(--ivory); } .name a { text-decoration: none; } .name a::after { content: ''; position: absolute; inset: 0; z-index: 1; } .name a:focus-visible { outline: none; } .card:has(a:focus-visible) { outline: 3px solid var(--brass-ink); outline-offset: 3px; }
+  .txt p { max-width: 40ch; } .pic { margin-block: 1.75rem 1.5rem; max-width: 30rem; } .card > .link { margin-top: auto; align-self: start; } .card:hover .link { background-size: 100% 1.5px, 100% 1.5px; }
+  @media (min-width: 760px) { .grp:not(:first-child, .full) { grid-template-columns: 1fr 1fr; } .when { grid-column: 1 / -1; } .grp:first-child .card { display: grid; grid-template-columns: 1fr 1.2fr; column-gap: 2.5rem; } .grp:first-child .pic { grid-row: span 2; margin: 0; } .wide { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2.5rem; align-items: center; } .wide .pic { margin: 0; } .wide .link { margin-top: 1.5rem; } }
+  @media (min-width: 1080px) {
+    .svc { grid-template-columns: 1.12fr 1fr 1fr; } .full { grid-column: 1 / -1; }
+    .grp:not(:first-child, .full) { grid-template-columns: 1fr; grid-template-rows: auto 1fr 1fr; } .grp:first-child { grid-template-rows: auto 1fr; } .grp { align-content: stretch; }
+    .grp:first-child .card { display: flex; padding: 2.5rem; } .grp:first-child .card > .link { margin-top: 0; } .grp:first-child .name { font-size: clamp(2.6rem, 3.6vw, 3.4rem); line-height: .95; margin-bottom: 1rem; } .grp:first-child .txt p { font-size: var(--lead); } .grp:first-child .pic { margin-block: auto 2.5rem; padding-top: 3rem; width: 100%; }
+    .wide { padding: 3rem 2.5rem; grid-template-columns: 1fr 1fr; } .wide .name { font-size: clamp(2.6rem, 3.6vw, 3.4rem); } .wide .pic { justify-self: end; width: 100%; max-width: 34rem; }
+  }
+</style>

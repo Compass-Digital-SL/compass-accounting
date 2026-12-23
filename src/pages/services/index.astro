@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Services from '../../components/Services.astro';
+import Faq from '../../components/Faq.astro';
+import Cta from '../../components/Cta.astro';
+import Draft from '../../components/Draft.astro';
+import { faqs } from '../../data/firm';
+---
+<Base title="Accounting and tax services" description="Bookkeeping, payroll, management reporting, financial statements, tax and outsourced finance for businesses and individuals in Sri Lanka." trail={[{ name: 'Services', href: '/services/' }]}>
+  <PageHead title="The whole year of numbers, handled." lead="Some finance work happens every week, some every month and some once a year. Each part depends on the one before it, so start wherever the difficulty is.">
+    <div class="d"><Draft>This service list is a proposal. The firm has not confirmed it yet. Audit and company secretarial work are not listed, because both need registrations that nobody has verified.</Draft></div>
+  </PageHead>
+  <section class="wrap list" aria-label="All services"><Services level={2} /></section>
+  <section class="section white" aria-labelledby="q"><div class="wrap two"><h2 id="q">Before you get in touch</h2><Faq items={faqs} /></div></section>
+  <Cta title="Not sure which one?" text="Describe the problem instead. Matching it to a service is our job, not yours." />
+</Base>
+<style>
+  .d { margin-top: 1.75rem; } .list { padding-bottom: var(--space); }
+  .two { display: grid; gap: 2rem 4rem; } @media (min-width: 900px) { .two { grid-template-columns: 5fr 7fr; } }
+</style>

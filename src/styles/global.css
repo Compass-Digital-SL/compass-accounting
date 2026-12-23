@@ -1,0 +1,65 @@
+@import '@fontsource/abhaya-libre/latin-400.css';
+@import '@fontsource/abhaya-libre/latin-600.css';
+@import '@fontsource-variable/public-sans/wght.css';
+
+:root {
+  --forest: #173D32; --evergreen: #102C25; --ivory: #F6F4EC; --sage: #DCE5DA; --brass: #B79A61; --ink: #292F2C; --white: #fff;
+  --brass-ink: #73592A;      /* brass, darkened until it passes as text and marks on light grounds */
+  --muted: #535D58;          /* secondary text on ivory, white and sage */
+  --line: #29302c2e;
+  --serif: 'Abhaya Libre', 'Iowan Old Style', Georgia, serif;
+  --sans: 'Public Sans Variable', system-ui, sans-serif;
+  --h1: clamp(3rem, 1.7rem + 5.4vw, 6.25rem); --h2: clamp(2.35rem, 1.75rem + 2.5vw, 4rem); --h3: clamp(1.6rem, 1.42rem + .75vw, 2.05rem); --lead: clamp(1.13rem, 1.07rem + .3vw, 1.3rem);
+  --gut: clamp(1.25rem, 4.5vw, 4rem); --space: clamp(4.25rem, 3rem + 5vw, 7.5rem);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --head: 5.25rem;
+}
+*, ::before, ::after { box-sizing: border-box; } * { margin: 0; }
+html { scroll-padding-top: 6rem; -webkit-text-size-adjust: 100%; }
+body { font: 400 1.0625rem/1.6 var(--sans); color: var(--ink); background: var(--ivory); overflow-wrap: break-word; }
+h1, h2, h3, .serif { font-family: var(--serif); font-weight: 400; text-wrap: balance; color: var(--evergreen); }
+h1 { font-size: var(--h1); line-height: .95; letter-spacing: -.022em; }
+h2 { font-size: var(--h2); line-height: 1; letter-spacing: -.016em; }
+h3 { font-size: var(--h3); line-height: 1.1; letter-spacing: -.006em; }
+p { text-wrap: pretty; } a { color: inherit; } ul, ol { padding: 0; list-style: none; } button, input, select, textarea { font: inherit; color: inherit; } svg, img { display: block; max-width: 100%; }
+:focus-visible { outline: 3px solid var(--brass-ink); outline-offset: 3px; border-radius: 2px; }
+.dark :focus-visible, .dark:focus-visible { outline-color: var(--brass); }
+::selection { background: var(--forest); color: var(--ivory); }
+
+.wrap { width: min(100% - 2 * var(--gut), 82rem); margin-inline: auto; }
+.section { padding-block: var(--space); }
+.lead { font-size: var(--lead); line-height: 1.55; }
+.muted { color: var(--muted); } .num { font-variant-numeric: tabular-nums; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; z-index: 99; left: 1rem; top: -6rem; background: var(--white); color: var(--ink); padding: .8rem 1.2rem; } .skip:focus { top: 1rem; }
+.dark { background: var(--evergreen); color: #DDE4DC; } .dark :is(h1, h2, h3) { color: var(--ivory); } .dark .muted { color: #A9B8AF; } .dark { --line: #f6f4ec33; }
+.green { background: var(--forest); } .sage { background: var(--sage); } .white { background: var(--white); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: .7rem 1.6rem; border: 1px solid var(--forest); border-radius: 2px; background: var(--forest); color: var(--ivory); font-weight: 600; font-size: 1rem; line-height: 1.2; text-decoration: none; cursor: pointer; transition: background .25s, color .25s, border-color .25s; }
+.btn:hover { background: var(--evergreen); border-color: var(--evergreen); } .btn:active { translate: 0 1px; }
+.dark .btn { background: var(--brass); border-color: var(--brass); color: var(--evergreen); } .dark .btn:hover { background: #CDB37D; border-color: #CDB37D; }
+.btn.quiet { background: none; color: inherit; border-color: currentColor; } .btn.quiet:hover { background: var(--forest); color: var(--ivory); border-color: var(--forest); }
+.dark .btn.quiet { background: none; color: var(--ivory); border-color: #f6f4ec80; } .dark .btn.quiet:hover { background: var(--ivory); color: var(--evergreen); border-color: var(--ivory); }
+.btn[disabled] { opacity: .6; cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: .85rem; }
+
+/* A text link carries the accountant's double rule: one line at rest, two when it is chosen. */
+.link { display: inline-block; font-weight: 600; text-decoration: none; padding-block: .35rem .3rem; background: linear-gradient(var(--brass) 0 0) 0 calc(100% - 4px) / 100% 1.5px no-repeat, linear-gradient(var(--brass) 0 0) 0 100% / 0 1.5px no-repeat; transition: background-size .35s var(--ease); }
+.link:hover, a:hover > .link { background-size: 100% 1.5px, 100% 1.5px; }
+
+/* Draft marker: only while site.showDraftNotes is on */
+.draft { display: flex; gap: .7rem; align-items: baseline; font-size: .9375rem; line-height: 1.5; color: var(--muted); max-width: 62ch; } .draft b { flex: none; color: var(--ink); font-weight: 600; border: 1px dashed currentColor; border-radius: 2px; padding: .05rem .5rem; }
+.dark .draft { color: #A9B8AF; } .dark .draft b { color: var(--ivory); }
+
+.prose { max-width: 66ch; } .prose > * + * { margin-top: 1.15rem; } .prose h2 { font-size: clamp(1.85rem, 1.6rem + 1vw, 2.4rem); margin-top: 2.75rem; line-height: 1.08; } .prose h2 + * { margin-top: .8rem; }
+.prose ul, .prose ol { padding-left: 1.35rem; } .prose ul { list-style: disc; } .prose ol { list-style: decimal; } .prose li + li { margin-top: .5rem; } .prose li::marker { color: var(--brass-ink); font-variant-numeric: tabular-nums; } .prose strong { font-weight: 650; color: var(--evergreen); }
+.prose table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-block: 1.6rem; } .prose th, .prose td { padding: .6rem 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; vertical-align: top; } .prose th { font-weight: 600; } .prose [align=right], .prose [style*=right] { text-align: right; padding-left: 1rem; white-space: nowrap; } .prose tr:last-child td { border-bottom: 4px double var(--ink); }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  @supports (animation-timeline: view()) {
+    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+    @keyframes rise { from { opacity: 0; translate: 0 2rem; } }
+  }
+}
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }

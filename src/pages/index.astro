@@ -1,0 +1,94 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Statement from '../components/Statement.astro';
+import Trace from '../components/Trace.astro';
+import Services from '../components/Services.astro';
+import ArticleList from '../components/ArticleList.astro';
+import ContactList from '../components/ContactList.astro';
+import Cta from '../components/Cta.astro';
+import Draft from '../components/Draft.astro';
+import { site } from '../data/site';
+import { service } from '../data/services';
+import { clients, commitments, process } from '../data/firm';
+const posts = (await getCollection('insights')).sort((a, b) => Number(b.data.lead) - Number(a.data.lead) || a.id.localeCompare(b.id));
+const picks = [posts[0], ...['epf-and-etf-for-employers', 'the-sri-lankan-tax-year'].map((id) => posts.find((p) => p.id === id)!)];
+---
+<Base title={`${site.name}: confidence in every number`} description={site.description} dark>
+  <section class="hero dark">
+    <div class="wrap">
+      <div class="say">
+        <h1>Confidence in every <span>number.</span></h1>
+        <p class="lead">Clear financial insight, dependable accounting and practical guidance to help you make better business decisions.</p>
+        <div class="actions"><a class="btn" href="/contact/#consultation">Book a consultation</a><a class="btn quiet" href="/services/">Explore our services</a></div>
+        <p class="focus muted">Bookkeeping, payroll, financial statements, tax and management reporting for businesses and individuals in Sri Lanka.</p>
+      </div>
+      <Statement />
+    </div>
+  </section>
+
+  <Trace />
+
+  <section class="section" aria-labelledby="sv">
+    <div class="wrap">
+      <div class="top"><h2 id="sv">Services, by how often you will need them.</h2><Draft>This service list is a proposal. The firm has not confirmed it yet.</Draft></div>
+      <Services />
+    </div>
+  </section>
+
+  <section class="section white" aria-labelledby="who">
+    <div class="wrap">
+      <div class="top"><h2 id="who">Which of these sounds like you?</h2><a class="link" href="/who-we-help/">More about who we help</a></div>
+      <ul class="who">{clients.map((c) => <li><p class="line serif">{c.line}</p><h3>{c.name}</h3><p class="often">Often starts with <a href={`/services/${c.services[0]}/`}>{service(c.services[0]).name.toLowerCase()}</a></p></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section dark" aria-labelledby="why">
+    <div class="wrap why">
+      <div><h2 id="why">What you can hold us to.</h2><p class="lead">Trust is easier when you know what to check. These are working habits you can see for yourself, from the first week.</p><Draft>These commitments need the firm’s agreement before launch.</Draft></div>
+      <ul>{commitments.map((c) => <li><svg viewBox="0 0 24 24" width="26" aria-hidden="true"><path d="m3 14 6 6L21 3" fill="none" stroke="var(--brass)" stroke-width="2.4" /></svg><div><h3>{c.name}</h3><p>{c.text}</p></div></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="how">
+    <div class="wrap">
+      <div class="top"><h2 id="how">From first call to steady routine.</h2><a class="link" href="/our-process/">See each step in detail</a></div>
+      <ol class="how">{process.map((p, i) => <li><span class="n serif" aria-hidden="true">0{i + 1}</span><h3>{p.name}</h3><p>{p.short}</p><p class="res"><span class="muted">You have</span> {p.result[0].toLowerCase() + p.result.slice(1)}</p></li>)}</ol>
+    </div>
+  </section>
+
+  <section class="section sage" aria-labelledby="in">
+    <div class="wrap">
+      <div class="top"><h2 id="in">Read before you need it.</h2><a class="link" href="/insights/">All insights</a></div>
+      <ArticleList items={picks} />
+    </div>
+  </section>
+
+  <Cta />
+
+  <section class="section contact" aria-labelledby="ct">
+    <div class="wrap"><div><h2 id="ct">Prefer to reach us directly?</h2><p class="lead">Use the details here, or send the consultation form. Please keep statements, tax letters and identity documents out of both until we have agreed a secure method.</p></div><div><ContactList /><a class="link" href="/contact/">Contact page</a></div></div>
+  </section>
+</Base>
+<style>
+  .hero { padding-block: clamp(2.25rem, 4.5vw, 4.5rem) 0; } .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3.5rem; } .hero .lead { max-width: 34rem; margin-block: 2rem 1.9rem; }
+  h1 { font-size: clamp(2.6rem, 13.4vw, 6rem); line-height: .92; }
+  h1 span { display: inline-block; position: relative; } h1 span::after { content: ''; position: absolute; left: 0; right: .02em; bottom: -.085em; height: .075em; border-block: .022em solid var(--brass); }
+  .focus { max-width: 32rem; margin-top: 2rem; font-size: .9375rem; }
+  .hero :global(.stack) { margin-bottom: -3.5rem; margin-right: 14px; } .hero + :global(.tr) { padding-top: calc(var(--space) + 3.5rem); }
+  .top { display: grid; gap: 1.25rem 4rem; margin-bottom: clamp(2.25rem, 4.5vw, 4rem); justify-items: start; } .top h2 { max-width: 19ch; }
+  .who { display: grid; border-top: 1.5px solid var(--ink); border-bottom: 4px double var(--ink); } .who li { padding-block: 1.6rem 1.5rem; border-top: 1px solid var(--line); } .who li:first-child { border-top: 0; }
+  .line { font-size: clamp(1.6rem, 1.4rem + .9vw, 2.1rem); line-height: 1.08; text-wrap: balance; } .who h3 { font: 600 1.0625rem/1.35 var(--sans); letter-spacing: 0; margin-top: 1.1rem; } .often { font-size: .9375rem; color: var(--muted); margin-top: .15rem; } .often a { color: var(--ink); text-underline-offset: .25em; text-decoration-color: var(--brass-ink); display: inline-block; padding-block: .25rem; }
+  .why { display: grid; gap: 3rem 5rem; } .why .lead { margin-block: 1.4rem 1.5rem; max-width: 34ch; } .why ul { display: grid; } .why li { display: grid; grid-template-columns: 26px 1fr; gap: 1.4rem; padding-block: 1.6rem; border-top: 1px solid var(--line); } .why li:last-child { border-bottom: 4px double var(--line); } .why li p { max-width: 48ch; margin-top: .45rem; } .why svg { margin-top: .2rem; }
+  .how { display: grid; } .how li { border-top: 1px solid var(--line); padding-block: 1.4rem; display: grid; grid-template-columns: 4rem 1fr; } .how li > * { grid-column: 2; } .how .n { grid-column: 1; grid-row: 1 / span 3; font-size: 2.2rem; line-height: 1; color: var(--brass-ink); } .how h3 { margin-bottom: .35rem; } .res { font-size: .9375rem; margin-top: .75rem; }
+  .contact .wrap { display: grid; gap: 2rem 4rem; } .contact .lead { margin-top: 1.25rem; max-width: 50ch; } .contact h2 { font-size: clamp(2.1rem, 1.7rem + 1.6vw, 3rem); } .contact .link { margin-top: 1rem; }
+  @media (min-width: 700px) { .who { grid-template-columns: 1fr 1fr; } .who li { padding-right: 2rem; } .who li:nth-child(2) { border-top: 0; } .who li:nth-child(even) { padding-left: 2rem; border-left: 1px solid var(--line); } }
+  @media (min-width: 900px) { .top { grid-template-columns: 1fr auto; align-items: end; } .top :global(.draft) { max-width: 20rem; } .contact .wrap { grid-template-columns: 7fr 5fr; } }
+  @media (min-width: 1000px) {
+    .hero .wrap { grid-template-columns: minmax(0, 7fr) minmax(0, 5.2fr); gap: clamp(2.5rem, 5vw, 5rem); } .hero h1 { font-size: clamp(5rem, 8.6vw, 8.75rem); line-height: .88; letter-spacing: -.03em; } .say { padding-bottom: 4.5rem; align-self: center; }
+    .why { grid-template-columns: 5fr 7fr; }
+    .who { grid-template-columns: repeat(3, 1fr); } .who li { padding-inline: 2rem; border-left: 1px solid var(--line); } .who li:nth-child(3n+1) { padding-left: 0; border-left: 0; } .who li:nth-child(3n) { padding-right: 0; } .who li:nth-child(3) { border-top: 0; } .line { min-height: 3.25em; }
+    .how { grid-template-columns: repeat(5, 1fr); border-top: 1.5px solid var(--ink); border-bottom: 4px double var(--ink); } .how li { border: 0; border-left: 1px solid var(--line); display: flex; flex-direction: column; padding: 1.5rem 1.35rem 1.75rem; } .how li:first-child { border-left: 0; padding-left: 0; } .how .n { font-size: 3.5rem; margin-bottom: 3.5rem; } .how h3 { min-height: 2.2em; } .res { margin-top: auto; padding-top: 1.5rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) { h1 span::after { animation: rule .9s .35s var(--ease) both; transform-origin: left; } @keyframes rule { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } } .hero :global(.sheet) { animation: up .7s var(--ease) both; } .hero :global(.stack)::before, .hero :global(.stack)::after { animation: fan .8s .25s var(--ease) both; } @keyframes up { from { translate: 0 1.5rem; } } @keyframes fan { from { translate: 0 0; } } }
+</style>

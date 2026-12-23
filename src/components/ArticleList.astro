@@ -1,0 +1,24 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Figure from './Figure.astro';
+interface Props { items: CollectionEntry<'insights'>[]; level?: 2 | 3; hook?: boolean }
+const { items, level = 3, hook = false } = Astro.props; const H = `h${level}` as 'h3';
+const day = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+<ul class="al" data-list={hook || undefined}>
+  {items.map(({ id, data: a, body }) => (
+    <li data-cat={hook ? a.category : undefined} data-text={hook ? `${a.title} ${a.summary} ${a.category} ${body?.replace(/[#*|_-]+/g, ' ').replace(/\s+/g, ' ')}`.toLowerCase() : undefined}>
+      <div class="p" aria-hidden="true"><Figure name={a.figure} alt="" /></div>
+      <p class="m">{a.category}</p>
+      <H><a href={`/insights/${id}/`}>{a.title}</a></H>
+      <p>{a.summary}</p>
+      <p class="d"><time datetime={a.date.toISOString().slice(0, 10)}>{day(a.date)}</time></p>
+    </li>
+  ))}
+</ul>
+<style>
+  .al { display: grid; gap: 2.75rem 1.75rem; } li { position: relative; display: flex; flex-direction: column; } li[hidden] { display: none; }
+  .p { background: var(--white); position: relative; aspect-ratio: 4 / 3; margin-bottom: 1.1rem; } .p :global(svg) { position: absolute; inset: 1.75rem; width: calc(100% - 3.5rem); height: calc(100% - 3.5rem); }
+  .m, .d { font-size: .9375rem; color: var(--muted); } h2, h3 { font-size: var(--h3); line-height: 1.08; margin-block: .35rem .5rem; } a { text-decoration: none; } a::after { content: ''; position: absolute; inset: 0; } li:hover a { text-decoration: underline; text-decoration-color: var(--brass); text-decoration-thickness: 2px; text-underline-offset: .18em; } a:focus-visible { outline: none; } li:has(a:focus-visible) { outline: 3px solid var(--brass-ink); outline-offset: 6px; } .d { margin-top: .6rem; }
+  @media (min-width: 640px) { .al { grid-template-columns: 1fr 1fr; } } @media (min-width: 1000px) { .al { grid-template-columns: repeat(3, 1fr); } }
+</style>

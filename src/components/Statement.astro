@@ -1,0 +1,36 @@
+---
+// The signature: a statement whose figures open to show the entries and documents behind them.
+import { fmt, statement } from '../data/figures';
+---
+<div class="stack">
+  <section class="sheet" aria-labelledby="st">
+    <div class="h"><h2 id="st">Statement of profit or loss</h2><p>Illustrative business, year ended 31 March, LKR</p></div>
+    {statement.map((l, i) => l.parts ? (
+      <details name="st" open={i === 0}>
+        <summary class="row"><span class="lb">{l.label}<i aria-hidden="true"></i></span><span class="am">{fmt(l.amount)}</span></summary>
+        <ul>{l.parts.map((p) => <li><span>{p.label}<small>{p.source}</small></span><span class="am">{fmt(p.amount)}</span></li>)}</ul>
+      </details>
+    ) : <p class:list={['row', l.kind]}><span>{l.label}</span><span class="am">{fmt(l.amount)}</span></p>)}
+    <p class="hint">Open any line to see what is behind it.</p>
+  </section>
+</div>
+<style>
+  .stack { position: relative; } .stack::before, .stack::after { content: ''; position: absolute; inset: 0; background: #E9E6DA; border: 1px solid #c9c6b8; } .stack::before { translate: 14px -14px; background: #CFD9CD; border-color: #aebdae; } .stack::after { translate: 7px -7px; }
+  .sheet { position: relative; z-index: 1; background: var(--white); color: var(--ink); padding: clamp(1.4rem, 2.2vw, 2rem) clamp(1.15rem, 2.2vw, 2rem) 1.2rem; --line: #29302c2e; min-height: 35.5rem; display: flex; flex-direction: column; }
+  h2 { font-size: clamp(1.6rem, 1.4rem + .6vw, 1.95rem) !important; color: var(--evergreen) !important; line-height: 1.05; } .h p { font-size: .9375rem; color: var(--muted); margin-top: .3rem; } .h { padding-bottom: 1rem; border-bottom: 1.5px solid var(--ink); }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 3.05rem; } .am { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  summary { cursor: pointer; list-style: none; font-weight: 500; } summary::-webkit-details-marker { display: none; }
+  .lb { white-space: nowrap; display: inline-flex; align-items: center; gap: .65rem; } i { width: .7rem; height: .7rem; color: var(--brass-ink); background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat; transition: background-size .3s var(--ease); } [open] i { background-size: 100% 2px, 2px 0; }
+  summary:hover .lb { text-decoration: underline; text-decoration-color: var(--brass); text-decoration-thickness: 2px; text-underline-offset: .3em; } :focus-visible { outline-color: var(--brass-ink) !important; }
+  details { border-bottom: 1px solid var(--line); } details:has(+ .row) { border-bottom: 0; }
+  [open] summary .am { font: 400 1.75rem/1 var(--serif); color: var(--evergreen); }
+  /* The brass bracket is the trace: from each entry up to the figure it belongs to. */
+  ul { position: relative; padding: 0 1.4rem .9rem 0; } ul::after { content: ''; position: absolute; right: .35rem; top: -.1rem; bottom: 1.95rem; width: .6rem; border: solid var(--brass); border-width: 0 2px 2px 0; transform-origin: top; }
+  li { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-block: .34rem; font-size: .9375rem; } li small { display: block; font-size: .875rem; line-height: 1.35; color: var(--muted); } li:not(:last-child)::after { content: ''; position: absolute; right: -1.05rem; width: .6rem; height: 2px; background: var(--brass); top: 50%; }
+  .total { font-weight: 650; border-top: 1.5px solid var(--ink); margin-bottom: .5rem; } .final { font-weight: 650; border-top: 1.5px solid var(--ink); border-bottom: 5px double var(--ink); } .final .am { font: 600 1.6rem/1 var(--serif); }
+  .hint { margin-top: auto; padding-top: 1rem; font-size: .9375rem; color: var(--muted); }
+  @media (prefers-reduced-motion: no-preference) {
+    [open] ul::after { animation: trace .5s var(--ease); } [open] li { animation: item .4s var(--ease) both; } [open] li:nth-child(2) { animation-delay: .06s; } [open] li:nth-child(3) { animation-delay: .12s; }
+    @keyframes trace { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } } @keyframes item { from { opacity: 0; translate: 0 -.35rem; } }
+  }
+</style>

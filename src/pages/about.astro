@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Cta from '../components/Cta.astro';
+import Draft from '../components/Draft.astro';
+import { commitments } from '../data/firm';
+import { site } from '../data/site';
+const values = [
+  { name: 'Clear', text: 'If a client cannot explain their own accounts after we have finished, we have not finished.' },
+  { name: 'Careful', text: 'We would rather ask one more question than file one wrong figure.' },
+  { name: 'Candid', text: 'We say what we know, what we do not know and what lies outside our work.' },
+];
+const pending = [
+  { name: 'Partners and team', text: 'Names, photographs, roles and experience of the people clients will deal with.' },
+  { name: 'Qualifications and memberships', text: 'Professional bodies, registrations and licences, each with a reference that can be checked.' },
+  { name: 'History', text: 'When and why the firm was started, and where it works.' },
+];
+---
+<Base title="About the firm" description="How Compass Accounting thinks about its work: clear explanations, figures that lead back to their source, and scope agreed before work begins." trail={[{ name: 'About', href: '/about/' }]} dark>
+  <PageHead tone="dark" title="Numbers are only useful when they are understood." lead={`${site.name} is an accounting practice built around one habit: showing where a figure came from, then saying what it means.`} />
+  <section class="section" aria-labelledby="m"><div class="wrap mission"><h2 id="m">Why we do this</h2><div>
+    <p class="big serif">Most owners meet their accounts once a year, in a hurry, just before signing them. We think they should be a working tool.</p>
+    <p>Good accounts tell you whether the price is right, whether you can afford the next hire and whether the tax bill will be a problem. That only happens when the figures are current, the words are plain and someone takes the time to answer questions.</p>
+    <p>So we keep the path from a total to its paperwork open, and we explain results as if you had a decision to make this week. You usually do.</p>
+    <Draft>The mission, values and approach on this page are suggestions for the firm to edit.</Draft>
+  </div></div></section>
+  <section class="section sage" aria-labelledby="v"><div class="wrap"><h2 id="v">What we value</h2><ul class="vals">{values.map((v) => <li><h3>{v.name}</h3><p>{v.text}</p></li>)}</ul></div></section>
+  <section class="section white" aria-labelledby="w"><div class="wrap work"><div><h2 id="w">How that shows in the work</h2><p>Four habits you can check for yourself.</p><a class="link" href="/our-process/">See our process</a></div><dl>{commitments.map((c) => <div><dt class="serif">{c.name}</dt><dd>{c.text}</dd></div>)}</dl></div></section>
+  {site.showDraftNotes && <section class="section" aria-labelledby="t"><div class="wrap"><div class="pend"><h2 id="t">Still to come on this page</h2><p class="lead">You should know who looks after your accounts. We will publish these details once they are confirmed, and not before.</p><ul>{pending.map((p) => <li><h3>{p.name}</h3><p>{p.text}</p></li>)}</ul></div></div></section>}
+  <Cta />
+</Base>
+<style>
+  .mission, .work { display: grid; gap: 1.75rem 4rem; } .mission p + p { margin-top: 1.1rem; } .mission p { max-width: 60ch; } .big { font-size: clamp(1.8rem, 1.5rem + 1.3vw, 2.6rem); line-height: 1.12; color: var(--evergreen); margin-bottom: 1.75rem; } .mission :global(.draft) { margin-top: 2rem !important; }
+  .vals { display: grid; gap: 2rem; margin-top: 2.5rem; } .vals h3 { font-size: clamp(2.4rem, 1.9rem + 2vw, 3.6rem); line-height: 1; padding-bottom: .9rem; margin-bottom: 1rem; border-bottom: 4px double var(--ink); } .vals p { max-width: 36ch; }
+  .work h2 + p { margin-block: 1rem .75rem; } dl { border-top: 1.5px solid var(--ink); } dl div { padding-block: 1.35rem 1.25rem; border-bottom: 1px solid var(--line); } dl div:last-child { border-bottom: 4px double var(--ink); } dt { font-size: var(--h3); line-height: 1.1; color: var(--evergreen); margin-bottom: .4rem; } dd { max-width: 54ch; }
+  .pend { border: 1px dashed var(--muted); padding: clamp(1.5rem, 4vw, 3.5rem); } .pend h2 { font-size: clamp(2rem, 1.6rem + 1.6vw, 3rem); } .pend .lead { max-width: 56ch; margin-top: 1rem; } .pend ul { display: grid; gap: 1.5rem 2.5rem; margin-top: 2rem; } .pend h3 { margin-bottom: .4rem; }
+  @media (min-width: 760px) { .vals, .pend ul { grid-template-columns: repeat(3, 1fr); } } @media (min-width: 900px) { .mission, .work { grid-template-columns: 5fr 7fr; } }
+</style>

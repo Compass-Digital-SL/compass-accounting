@@ -1,0 +1,11 @@
+---
+import { site } from '../data/site';
+---
+<a class="logo" href="/" aria-label={`${site.name}, home`}>
+  <svg viewBox="0 0 30 44" width="27" height="40" aria-hidden="true"><path d="M1 1.5h28M1 38.5h28M1 42.5h28" stroke="var(--brass)" stroke-width="1.6" /><path fill="currentColor" transform="translate(15 33) scale(.043 -.043) translate(-310 0)" d="M547 43Q546 2 561 -3Q568 -5 579 -5L579 187L552 187Q503 20 354 19Q180 19 167 264Q166 283 166 302Q166 506 278 563Q314 581 359 581Q499 579 548 416L576 416L573 605Q549 605 545 589Q543 578 543 557Q462 610 350 610Q188 610 102 492Q42 409 42 301Q42 172 123 83Q210 -10 352 -10Q452 -9 547 43Z" /></svg>
+  <span>{site.name}</span>
+</a>
+<style>
+  .logo { display: inline-flex; align-items: center; gap: .85rem; text-decoration: none; color: inherit; min-height: 44px; }
+  span { font: 600 1.42rem/1 var(--serif); letter-spacing: -.005em; white-space: nowrap; translate: 0 .06em; }
+</style>

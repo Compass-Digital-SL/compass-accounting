@@ -1,0 +1,87 @@
+---
+import { nav, site } from '../data/site';
+import { services } from '../data/services';
+import Logo from './Logo.astro';
+const { dark = false } = Astro.props;
+const path = Astro.url.pathname;
+const here = (href: string) => (path === href ? 'page' : path.startsWith(href) ? 'true' : undefined);
+---
+<div class="mark" data-mark aria-hidden="true"></div>
+<header class:list={['top', { dark }]} data-dark={dark || undefined}>
+  <div class="wrap bar">
+    <Logo />
+    <nav aria-label="Main">
+      <details class="dd">
+        <summary data-here={path.startsWith('/services/') || undefined}>Services<svg viewBox="0 0 12 8" width="10" aria-hidden="true"><path d="m1 1.5 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" /></svg></summary>
+        <div class="panel">
+          <ul>{services.map((s) => <li><a href={`/services/${s.slug}/`} aria-current={here(`/services/${s.slug}/`)}><strong>{s.name}</strong><span>{s.short}</span></a></li>)}</ul>
+          <a class="link" href="/services/">All services</a>
+        </div>
+      </details>
+      {nav.map((n) => <a class="n" href={n.href} aria-current={here(n.href)}>{n.label}</a>)}
+      {site.portalUrl && <a class="n" href={site.portalUrl}>Client login</a>}
+    </nav>
+    <a class="btn cta" href="/contact/#consultation">Book a consultation</a>
+    <button class="menu" type="button" aria-haspopup="dialog" data-open>Menu<svg viewBox="0 0 22 10" width="22" aria-hidden="true"><path d="M0 1h22M0 9h22" stroke="currentColor" stroke-width="1.6" /></svg></button>
+  </div>
+</header>
+
+<dialog id="menu" class="dark" aria-label="Menu">
+  <div class="wrap">
+    <div class="dtop"><Logo /><button type="button" class="menu" data-close>Close<svg viewBox="0 0 16 16" width="15" aria-hidden="true"><path d="m1 1 14 14M15 1 1 15" stroke="currentColor" stroke-width="1.6" /></svg></button></div>
+    <nav aria-label="Menu">
+      <ul class="big"><li><a href="/services/" aria-current={here('/services/')}>Services</a>
+        <ul class="sub">{services.map((s) => <li><a href={`/services/${s.slug}/`} aria-current={here(`/services/${s.slug}/`)}>{s.name}</a></li>)}</ul></li>
+        {nav.map((n) => <li><a href={n.href} aria-current={here(n.href)}>{n.label}</a></li>)}
+        <li><a href="/our-process/" aria-current={here('/our-process/')}>Our process</a></li>
+        {site.portalUrl && <li><a href={site.portalUrl}>Client login</a></li>}
+      </ul>
+    </nav>
+    <a class="btn" href="/contact/#consultation">Book a consultation</a>
+  </div>
+</dialog>
+
+<script>
+  const root = document.documentElement;
+  new IntersectionObserver(([e]) => root.toggleAttribute('data-scrolled', !e.isIntersecting)).observe(document.querySelector('[data-mark]')!);
+  // Services list: closes on Escape, on a click elsewhere and when focus leaves it.
+  const dd = document.querySelector<HTMLDetailsElement>('.dd')!;
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && dd.open) { dd.open = false; dd.querySelector('summary')!.focus(); } });
+  addEventListener('click', (e) => { if (!dd.contains(e.target as Node)) dd.open = false; });
+  dd.addEventListener('focusout', (e) => { if (e.relatedTarget && !dd.contains(e.relatedTarget as Node)) dd.open = false; });
+  const menu = document.querySelector<HTMLDialogElement>('#menu')!, open = document.querySelector<HTMLButtonElement>('[data-open]')!;
+  open.addEventListener('click', () => menu.showModal());
+  menu.querySelector('[data-close]')!.addEventListener('click', () => menu.close());
+  menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) menu.close(); });
+  menu.addEventListener('close', () => open.focus());
+  matchMedia('(min-width: 1080px)').addEventListener('change', () => menu.open && menu.close());
+</script>
+
+<style>
+  .mark { position: absolute; top: 0; height: 24px; width: 1px; }
+  .top { position: sticky; top: 0; z-index: 20; background: var(--ivory); color: var(--ink); border-bottom: 1px solid transparent; transition: background .35s, color .35s, border-color .35s; }
+  .top.dark { background: var(--evergreen); color: var(--ivory); }
+  .bar { display: flex; align-items: center; gap: 1.5rem; height: var(--head); transition: height .35s var(--ease); }
+  :global([data-scrolled]) .top { background: var(--ivory); color: var(--ink); border-color: #29302c2e; } :global([data-scrolled]) .bar { height: 4.25rem; }
+  :global([data-scrolled]) .top.dark :global(.btn) { background: var(--forest); border-color: var(--forest); color: var(--ivory); }
+  nav { display: none; margin-left: auto; align-items: center; gap: clamp(1.1rem, 2vw, 2rem); }
+  .n, summary { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-size: 1rem; font-weight: 500; text-decoration: none; cursor: pointer; list-style: none; background: linear-gradient(var(--brass) 0 0) 50% calc(100% - 9px) / 0 2px no-repeat; transition: background-size .3s var(--ease); }
+  .n:hover, summary:hover, .n[aria-current], summary[data-here] { background-size: 100% 2px; } summary::-webkit-details-marker { display: none; }
+  summary svg { transition: rotate .25s; } .dd[open] summary svg { rotate: 180deg; }
+  .dd { position: relative; }
+  .panel { position: absolute; top: calc(100% + .6rem); right: 50%; translate: 38% 0; width: min(44rem, 90vw); background: var(--white); color: var(--ink); border: 1px solid #29302c2e; border-top: 3px solid var(--brass); padding: 1.5rem 1.75rem 1.35rem; box-shadow: 0 24px 48px -24px #102c2566; }
+  .panel ul { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem 2rem; margin-bottom: 1rem; }
+  .panel li a { display: block; padding: .8rem 0; text-decoration: none; border-bottom: 1px solid #29302c2e; height: 100%; } .panel strong { display: block; font: 600 1.28rem/1.15 var(--serif); color: var(--evergreen); } .panel span { display: block; font-size: .9375rem; line-height: 1.45; color: var(--muted); margin-top: .25rem; }
+  .panel li a:hover strong, .panel [aria-current] strong { text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: .2em; text-decoration-thickness: 2px; }
+  .cta { min-height: 2.75rem; padding: .5rem 1.15rem; display: none; }
+  .menu { margin-left: auto; display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; padding: 0; border: 0; background: none; font-weight: 600; cursor: pointer; }
+  dialog { border: 0; padding: 0; margin: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; overflow-y: auto; } dialog .wrap { padding-bottom: 2.5rem; }
+  .dtop { display: flex; align-items: center; justify-content: space-between; height: var(--head); } dialog .menu { color: var(--ivory); }
+  dialog nav { display: block; margin: .5rem 0 2rem; } .big > li { border-top: 1px solid var(--line); padding-block: .5rem; } .big > li > a { display: block; font: 400 2.1rem/1.2 var(--serif); color: var(--ivory); text-decoration: none; padding-block: .45rem .3rem; }
+  .sub { padding-bottom: .5rem; } .sub a { display: block; padding-block: .6rem; text-decoration: none; color: #C9D3CB; } dialog [aria-current] { text-decoration: underline !important; text-decoration-color: var(--brass) !important; text-decoration-thickness: 2px !important; text-underline-offset: .25em; }
+  dialog .btn { width: 100%; }
+  @media (min-width: 560px) { .cta { display: inline-flex; margin-left: auto; } .bar > .menu { margin-left: 0; } }
+  @media (min-width: 1080px) { nav { display: flex; } .cta { margin-left: .5rem; } .bar > .menu { display: none; } }
+  @media (scripting: none) { .bar { flex-wrap: wrap; height: auto; padding-block: 1rem; } .top { position: static; } nav { display: flex; flex-wrap: wrap; margin: 0; } .bar > .menu { display: none; } .panel { left: 0; right: auto; translate: 0 0; } .panel ul { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: no-preference) { dialog[open] { animation: in .3s var(--ease); } .dd[open] .panel { animation: drop .28s var(--ease); } @keyframes in { from { opacity: 0; } } @keyframes drop { from { opacity: 0; margin-top: -.5rem; } } }
+</style>

@@ -1,0 +1,17 @@
+---
+import Legal from '../layouts/Legal.astro';
+import Draft from '../components/Draft.astro';
+import { site } from '../data/site';
+---
+<Legal title="Terms and disclaimer" heading="Terms and disclaimer" path="/terms/" description="How to use the information on this website: general information only, illustrative figures, and no client relationship until one is agreed in writing." lead="How to use the information on this website.">
+  <h2>General information</h2>
+  <p>The pages and articles here explain accounting and tax topics in general terms. They do not consider your circumstances, and they are not financial, legal or tax advice. Speak to a qualified adviser before you act on them.</p>
+  <h2>Rules change</h2>
+  <p>Where an article describes a Sri Lankan rule, it shows the date on which its facts were checked and links to the source. Tax rates, deadlines and procedures can change after that date. The official source always comes first.</p>
+  <h2>Illustrative figures</h2>
+  <p>The statements, invoices and charts on this website describe an invented business. They are not the results of the firm or of any client.</p>
+  <h2>Becoming a client</h2>
+  <p>Reading this website or sending an enquiry does not make you a client. That happens when both sides agree the scope of the work in writing.</p>
+  {site.showDraftNotes && <><h2>About this website</h2><p>{site.name} is a showcase website designed and built by Compass Digital. The services and working practices it describes are drafts.</p></>}
+  <Draft>These terms need a legal review, and the firm’s registered details, before launch.</Draft>
+</Legal>

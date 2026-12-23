@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Cta from '../components/Cta.astro';
+import Draft from '../components/Draft.astro';
+import { clients } from '../data/firm';
+import { service } from '../data/services';
+---
+<Base title="Who we help" description="Accounting and tax support for startups, small and medium-sized businesses, growing companies, self-employed professionals and individuals." trail={[{ name: 'Who we help', href: '/who-we-help/' }]}>
+  <PageHead title="Different businesses, different numbers to worry about." lead="A new founder and an established company both need good accounts. They rarely need the same help first.">
+    <div class="d"><Draft>These groups describe who the services could suit. The firm still needs to confirm who it works with.</Draft></div>
+    <ul class="jump" slot="side">{clients.map((c) => <li><a href={`#${c.id}`}><span>{c.name}</span><svg viewBox="0 0 12 14" width="12" aria-hidden="true"><path d="M6 0v12M1 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg></a></li>)}</ul>
+  </PageHead>
+  {clients.map((c, i) => (
+    <section id={c.id} class:list={['who', ['white', 'ivory', 'sage'][i % 3]]} aria-labelledby={`${c.id}-t`}>
+      <div class="wrap"><div><h2 id={`${c.id}-t`}>{c.name}</h2><p class="lead">{c.line}</p></div>
+        <div><p class="need">{c.need}</p><h3>Often on the list</h3><ul class="often">{c.often.map((o) => <li>{o}</li>)}</ul><p class="go">{c.services.map((s) => <a class="link" href={`/services/${s}/`}>{service(s).name}</a>)}</p></div></div>
+    </section>
+  ))}
+  <Cta title="Recognise yourself?" />
+</Base>
+<style>
+  .d { margin-top: 1.75rem; } .jump { border-top: 1.5px solid var(--ink); border-bottom: 4px double var(--ink); } .jump li + li { border-top: 1px solid var(--line); } .jump a { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 3.4rem; text-decoration: none; font-weight: 500; } .jump a:hover span { text-decoration: underline; text-decoration-color: var(--brass-ink); text-underline-offset: .3em; } .jump svg { color: var(--brass-ink); }
+  .who { padding-block: clamp(3.5rem, 6vw, 6rem); scroll-margin-top: 4rem; } .wrap { display: grid; gap: 1.75rem 4rem; } .wrap .lead { margin-top: 1.1rem; max-width: 30ch; color: var(--muted); }
+  .need { font: 400 clamp(1.5rem, 1.35rem + .6vw, 1.85rem)/1.22 var(--serif); color: var(--evergreen); text-wrap: pretty; } h3 { font: 600 1.0625rem/1.3 var(--sans); letter-spacing: 0; margin-block: 1.75rem .5rem; } .often li { padding-block: .6rem; border-top: 1px solid var(--line); } .go { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; margin-top: 1.25rem; }
+  @media (min-width: 900px) { .wrap { grid-template-columns: 5fr 7fr; } }
+</style>

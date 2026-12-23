@@ -1,0 +1,112 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import ContactList from '../components/ContactList.astro';
+import Faq from '../components/Faq.astro';
+import { faqs } from '../data/firm';
+import { services } from '../data/services';
+import { site } from '../data/site';
+const live = !!site.formEndpoint;
+// Kept here because the template would drop the backslashes. Browsers read these with the v flag, so brackets are escaped.
+const emailRule = String.raw`[^@\s]+@[^@\s]+\.[^@\s]+`, phoneRule = String.raw`[+\(\)0-9 .\-]{7,30}`;
+---
+<Base title="Book a consultation" description="Ask Compass Accounting for a first conversation about bookkeeping, payroll, tax or reporting. No figures or documents needed." trail={[{ name: 'Contact', href: '/contact/' }]}>
+  <PageHead title="What would you like to understand better?" lead="A few sentences are enough. No figures, no documents, no accounting words required." />
+  <div class="wrap grid">
+    <div class="sheet" id="consultation">
+      <form method="post" data-form data-endpoint={site.formEndpoint} aria-labelledby="ft">
+        <h2 id="ft">Consultation request</h2>
+        {!live && <p class="note"><strong>This form is a demonstration.</strong> It checks your answers but does not send or store them. Nobody will receive your request.</p>}
+        <noscript><p class="note">This form needs JavaScript, which is switched off in this browser. Please use the contact details on this page.</p></noscript>
+        <div class="errors" data-errors tabindex="-1" hidden><h3>Please check these answers</h3><ul></ul></div>
+        <p class="hint">Fill in everything unless it is marked optional.</p>
+
+        <div class="f"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required maxlength="100" data-msg="Enter your full name." /></div>
+        <div class="pair">
+          <div class="f"><label for="email">Email address</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="200" pattern={emailRule} data-msg="Enter an email address, such as name@example.com." /></div>
+          <div class="f"><label for="phone">Phone number <span data-optional>(optional)</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" pattern={phoneRule} data-msg="Enter a phone number with at least 7 digits." /></div>
+        </div>
+        <fieldset><legend>Who is this for?</legend><div class="radios"><label><input type="radio" name="type" value="Business" checked />A business</label><label><input type="radio" name="type" value="Individual" />Me, as an individual</label></div></fieldset>
+        <div class="f" data-business><label for="business">Business name <span>(optional)</span></label><input id="business" name="business" autocomplete="organization" maxlength="150" /></div>
+        <div class="f"><label for="service">Service of interest</label><select id="service" name="service" required data-msg="Choose a service, or “Not sure yet”."><option value="">Choose one</option>{services.map((s) => <option value={s.slug}>{s.name}</option>)}<option value="not-sure">Not sure yet</option></select></div>
+        <div class="f"><label for="message">What do you need help with?</label><p class="hint" id="message-h">Please leave out account numbers, tax numbers, identity numbers and passwords.</p><textarea id="message" name="message" rows="5" required maxlength="2000" data-hint="message-h" data-msg="Tell us briefly what you need help with."></textarea></div>
+        <fieldset><legend>How should we reply?</legend><div class="radios"><label><input type="radio" name="method" value="Email" checked />Email</label><label><input type="radio" name="method" value="Phone" />Phone</label></div></fieldset>
+        <div class="sr" aria-hidden="true"><label for="gotcha">Leave this empty</label><input id="gotcha" name="_gotcha" tabindex="-1" autocomplete="off" /></div>
+        <div class="f"><label class="check"><input id="consent" type="checkbox" name="consent" value="yes" required data-msg="Agree to the use of your details so that we can reply." /><span>I agree that my details may be used to answer this request, as described in the <a href="/privacy/">privacy notice</a>.</span></label></div>
+        <button class="btn" type="submit" disabled data-label={live ? 'Request a consultation' : 'Request a consultation (demo)'}>{live ? 'Request a consultation' : 'Request a consultation (demo)'}</button>
+        <div class="fail" role="alert" data-fail></div>
+      </form>
+      <div class="done" data-done tabindex="-1" hidden>
+        <svg viewBox="0 0 24 24" width="44" aria-hidden="true"><path d="m3 14 6 6L21 3" fill="none" stroke="var(--brass-ink)" stroke-width="2" /></svg>
+        {live ? <><h2>Your request has been received.</h2><p>We will reply by the method you chose. Please do not send financial documents until we have agreed a secure way to share them.</p><a class="link" href="/insights/">Read our insights while you wait</a></>
+              : <><h2>Your answers are complete. Nothing was sent.</h2><p>This is a demonstration, so your request has not reached anyone and your answers have not been stored. On the finished website, this is where you would see that it was received.</p><button class="btn quiet" type="button" data-back>Return to my answers</button></>}
+      </div>
+    </div>
+    <aside>
+      <section><h2>Contact details</h2><ContactList /></section>
+      <section><h2>What happens next</h2><ol><li>We read your request and reply by email or phone.</li><li>We talk about the business and your question.</li><li>If there is a fit, we suggest a next step in writing.</li></ol><a class="link" href="/our-process/">The full process</a></section>
+      <section><h2>Already a client?</h2>{site.portalUrl ? <><p>Use the client portal to share documents and see your files. You will need the sign-in details we gave you.</p><a class="link" href={site.portalUrl}>Client login</a></> : <p>This website has no client portal. Share documents only by the method agreed in your engagement, and never through this form.</p>}</section>
+    </aside>
+  </div>
+  <section class="section white" aria-labelledby="q"><div class="wrap two"><h2 id="q">Before you ask</h2><Faq items={faqs} /></div></section>
+</Base>
+<script>
+  type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+  const form = document.querySelector<HTMLFormElement>('[data-form]')!, $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const box = $('[data-errors]'), done = $('[data-done]'), fail = $('[data-fail]'), send = form.querySelector<HTMLButtonElement>('[type=submit]')!, endpoint = form.dataset.endpoint;
+  const fields = [...form.querySelectorAll<Field>('.f input, .f select, .f textarea')];
+  const describe = (f: Field, bad: boolean) => { const ids = [f.dataset.hint, bad ? `${f.id}-e` : ''].filter(Boolean).join(' '); if (ids) f.setAttribute('aria-describedby', ids); else f.removeAttribute('aria-describedby'); };
+  form.noValidate = true; send.disabled = false; fields.forEach((f) => describe(f, false));
+
+  // A link such as /contact/?service=payroll chooses the service. Nothing personal goes in an address.
+  const pick = form.querySelector<HTMLSelectElement>('#service')!, want = new URLSearchParams(location.search).get('service');
+  if (want && [...pick.options].some((o) => o.value === want)) pick.value = want;
+
+  const check = (f: Field) => {
+    const box = f instanceof HTMLInputElement && f.type === 'checkbox', bad = !f.checkValidity() || (f.required && !box && !f.value.trim());
+    document.getElementById(`${f.id}-e`)?.remove(); f.removeAttribute('aria-invalid'); describe(f, bad);
+    if (bad) { f.setAttribute('aria-invalid', 'true'); const p = document.createElement('p'); p.className = 'err'; p.id = `${f.id}-e`; p.textContent = f.dataset.msg ?? 'Check this answer.'; f.closest('.f')!.append(p); }
+    return !bad;
+  };
+  // A message that appears while the mouse is down would move the page under the next click, so it waits for the release.
+  let down = false; addEventListener('pointerdown', () => { down = true; }, true); for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => { down = false; }, true);
+  fields.forEach((f) => {
+    f.addEventListener('blur', () => { if (!f.value.trim() || f.id === 'consent') return; if (down) addEventListener('pointerup', () => setTimeout(() => check(f)), { once: true }); else check(f); });
+    f.addEventListener('input', () => { if (f.hasAttribute('aria-invalid')) check(f); });
+  });
+  form.addEventListener('change', () => { const d = new FormData(form), phone = form.querySelector<HTMLInputElement>('#phone')!;
+    $('[data-business]').hidden = d.get('type') === 'Individual'; phone.required = d.get('method') === 'Phone'; $('[data-optional]').hidden = phone.required;
+    if (!phone.required && phone.hasAttribute('aria-invalid')) check(phone); });
+
+  const finish = () => { form.hidden = true; done.hidden = false; done.focus(); };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); if (send.disabled) return; fail.textContent = '';
+    const wrong = fields.filter((f) => !check(f)), list = box.querySelector('ul')!; list.replaceChildren(); box.hidden = !wrong.length;
+    if (wrong.length) {
+      for (const f of wrong) { const li = document.createElement('li'), a = document.createElement('a'); a.href = `#${f.id}`; a.textContent = f.dataset.msg!; a.addEventListener('click', (ev) => { ev.preventDefault(); f.focus(); }); li.append(a); list.append(li); }
+      box.focus(); return;
+    }
+    if (!endpoint) return finish();                       // demonstration: nothing leaves the browser
+    const data = Object.fromEntries(new FormData(form)); if (data.type === 'Individual') delete data.business;
+    send.disabled = true; send.textContent = 'Sending…'; form.setAttribute('aria-busy', 'true');
+    try {
+      const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data), signal: AbortSignal.timeout(15000) });
+      if (!r.ok) throw new Error(String(r.status));
+      form.reset(); finish();                             // only after the server says it has the request
+    } catch { fail.textContent = 'Your request was not sent. Your answers are still here. Check your connection and try again in a moment.'; }
+    finally { send.disabled = false; send.textContent = send.dataset.label!; form.removeAttribute('aria-busy'); }
+  });
+  document.querySelector('[data-back]')?.addEventListener('click', () => { done.hidden = true; form.hidden = false; form.querySelector<HTMLElement>('#name')!.focus(); });
+</script>
+<style>
+  .grid { display: grid; gap: 3.5rem 5rem; padding-bottom: var(--space); } .sheet { background: var(--white); padding: clamp(1.4rem, 4vw, 3.25rem); border-top: 1.5px solid var(--ink); border-bottom: 5px double var(--ink); align-self: start; }
+  form { display: grid; gap: 1.5rem; } form[hidden], .done[hidden], .errors[hidden], [data-business][hidden] { display: none; } .sheet h2 { font-size: clamp(2rem, 1.7rem + 1.2vw, 2.75rem); }
+  .note { background: #EBE4D2; padding: 1rem 1.2rem; } .pair { display: grid; gap: 1.5rem; } label, legend { font-weight: 600; padding: 0; } label span { font-weight: 400; color: var(--muted); } .hint { font-size: .9375rem; color: var(--muted); } fieldset { border: 0; padding: 0; }
+  .f > input, select, textarea { display: block; width: 100%; min-height: 3.1rem; margin-top: .45rem; padding: .65rem .9rem; background: var(--white); border: 1px solid #7b857f; border-radius: 2px; } textarea { resize: vertical; } .f > input:hover, select:hover, textarea:hover { border-color: var(--forest); }
+  [aria-invalid] { border: 2px solid #9B2C1F !important; } .f :global(.err) { color: #8E261A; font-size: .9375rem; font-weight: 500; margin-top: .4rem; }
+  .radios { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .55rem; } .radios label, .check { display: inline-flex; align-items: center; gap: .7rem; font-weight: 400; cursor: pointer; } .radios label { min-height: 3rem; padding: .5rem 1.15rem .5rem .95rem; border: 1px solid #7b857f; border-radius: 2px; } .radios label:has(:checked) { border-color: var(--forest); box-shadow: inset 0 0 0 1px var(--forest); background: #EFF3EC; } input[type=radio], input[type=checkbox] { accent-color: var(--forest); width: 1.2rem; height: 1.2rem; flex: none; } .check { align-items: flex-start; } .check input { margin-top: .22rem; } .check span { color: var(--ink); }
+  .errors { border: 2px solid #9B2C1F; padding: 1.1rem 1.25rem; } .errors h3 { font: 600 1.0625rem/1.3 var(--sans); letter-spacing: 0; } .errors :global(a) { display: inline-block; padding-block: .3rem; color: #8E261A; text-underline-offset: .2em; } .fail:not(:empty) { border-left: 4px solid #9B2C1F; padding: .6rem 1rem; color: #8E261A; font-weight: 500; }
+  form > .btn { justify-self: start; } .done { display: grid; gap: 1.25rem; justify-items: start; padding-block: 1rem; } .done:focus { outline: none; } .done p { max-width: 50ch; }
+  aside { display: grid; gap: 2.25rem; align-content: start; } aside h2 { font-size: var(--h3); padding-bottom: .6rem; margin-bottom: .75rem; border-bottom: 1px solid var(--line); } aside ol { list-style: decimal; padding-left: 1.3rem; } aside ol li { padding-block: .3rem; } aside ol li::marker { color: var(--brass-ink); font-weight: 600; } aside .link { margin-top: .6rem; }
+  .two { display: grid; gap: 2rem 4rem; } @media (min-width: 560px) { .pair { grid-template-columns: 1fr 1fr; } } @media (min-width: 960px) { .grid { grid-template-columns: minmax(0, 1fr) 21rem; } .two { grid-template-columns: 5fr 7fr; } }
+</style>

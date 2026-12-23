@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Cta from '../components/Cta.astro';
+import Draft from '../components/Draft.astro';
+import Faq from '../components/Faq.astro';
+import { faqs, process } from '../data/firm';
+---
+<Base title="Our process" description="Five steps from a first conversation to ongoing accounting support: what you do, what we do and what you have at the end of each one." trail={[{ name: 'Our process', href: '/our-process/' }]}>
+  <PageHead title="You will always know what happens next." lead="Five steps, in this order. At the end of each one you have something in your hands, and you can stop there if you wish.">
+    <div class="d"><Draft>This process is a proposal. The firm should adjust it to the way it works.</Draft></div>
+  </PageHead>
+  <div class="white"><ol class="wrap">
+    {process.map((p, i) => (
+      <li id={`step-${i + 1}`}>
+        <span class="n serif" aria-hidden="true">0{i + 1}</span>
+        <div class="main"><h2>{p.name}</h2><p class="lead">{p.text}</p></div>
+        <dl><div><dt>You bring</dt><dd>{p.you}</dd></div><div><dt>We do</dt><dd>{p.we}</dd></div><div class="res"><dt>You have</dt><dd>{p.result}</dd></div></dl>
+      </li>
+    ))}
+  </ol></div>
+  <section class="section" aria-labelledby="q"><div class="wrap two"><h2 id="q">Common questions</h2><Faq items={faqs} /></div></section>
+  <Cta title="Step one is a conversation." />
+</Base>
+<style>
+  .d { margin-top: 1.75rem; } ol { padding-block: clamp(1rem, 3vw, 3rem) var(--space); } li { display: grid; gap: 1.25rem 3rem; padding-block: clamp(2.25rem, 4.5vw, 4rem); border-bottom: 1px solid var(--line); } li:last-child { border-bottom: 4px double var(--ink); }
+  .n { font-size: clamp(3.5rem, 2.5rem + 4vw, 6.5rem); line-height: .8; color: var(--brass-ink); } h2 { margin-bottom: 1rem; } .lead { max-width: 44ch; }
+  dl div { padding-block: .85rem; border-top: 1px solid var(--line); } dt { color: var(--muted); font-size: .9375rem; } .res { border-bottom: 1px solid var(--line); } .res dd { font: 400 1.5rem/1.15 var(--serif); color: var(--evergreen); margin-top: .15rem; }
+  .two { display: grid; gap: 2rem 4rem; }
+  @media (min-width: 900px) { li { grid-template-columns: 8.5rem 1.3fr 1fr; } .two { grid-template-columns: 5fr 7fr; } }
+</style>

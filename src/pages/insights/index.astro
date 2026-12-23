@@ -1,0 +1,53 @@
+---
+import { getCollection } from 'astro:content';
+import { categories } from '../../content.config';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ArticleList from '../../components/ArticleList.astro';
+import Draft from '../../components/Draft.astro';
+import Cta from '../../components/Cta.astro';
+const posts = (await getCollection('insights')).sort((a, b) => Number(b.data.lead) - Number(a.data.lead) || +b.data.date - +a.data.date || a.id.localeCompare(b.id));
+const used = categories.filter((c) => posts.some((p) => p.data.category === c));
+---
+<Base title="Insights and resources" description="Plain-language articles on accounting basics, cash flow, record keeping, EPF and ETF, and the Sri Lankan tax year." trail={[{ name: 'Insights', href: '/insights/' }]}>
+  <PageHead title="Short reads for the person who signs the accounts." lead="Accounting, cash and compliance explained in ordinary words. Articles about Sri Lankan rules show when they were checked, and link to the source.">
+    <div class="d"><Draft>These articles need a professional review by the firm before launch. They are general information, not advice for your situation.</Draft></div>
+  </PageHead>
+  <section class="wrap list" aria-label="Articles">
+    <form class="bar" role="search" data-filter>
+      <div class="s"><label for="q">Search articles</label><input id="q" type="search" autocomplete="off" placeholder="For example, stock or payroll" /></div>
+      <fieldset><legend>Category</legend><div class="cats"><button type="button" aria-pressed="true" data-c="">All</button>{used.map((c) => <button type="button" aria-pressed="false" data-c={c}>{c}</button>)}</div></fieldset>
+    </form>
+    <p class="count" role="status" data-count>{posts.length} articles</p>
+    <ArticleList items={posts} level={2} hook />
+    <div class="none" data-none hidden><p class="serif">Nothing matches that yet.</p><p>Try a shorter word, or look through every category.</p><button class="btn quiet" type="button" data-reset>Show all articles</button></div>
+  </section>
+  <Cta title="Is your question more specific?" text="An article can explain the rule. It cannot look at your situation. For that, talk to us." />
+</Base>
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-filter]')!, q = form.querySelector<HTMLInputElement>('#q')!;
+  const buttons = [...form.querySelectorAll<HTMLButtonElement>('[data-c]')], items = [...document.querySelectorAll<HTMLElement>('[data-list] > li')];
+  const count = document.querySelector<HTMLElement>('[data-count]')!, none = document.querySelector<HTMLElement>('[data-none]')!;
+  let cat = '';
+  const apply = (write = true) => {
+    const words = q.value.toLowerCase().split(/\s+/).filter(Boolean); let n = 0;
+    for (const li of items) { const show = (!cat || li.dataset.cat === cat) && words.every((w) => li.dataset.text!.includes(w)); li.hidden = !show; n += +show; }
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.c === cat)));
+    count.textContent = `${n} ${n === 1 ? 'article' : 'articles'}${cat ? ` in ${cat}` : ''}`; none.hidden = n > 0;
+    if (write) history.replaceState(null, '', cat ? `?category=${encodeURIComponent(cat)}` : location.pathname);   // searches stay out of the address
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => { cat = b.dataset.c!; apply(); }));
+  q.addEventListener('input', () => apply(false)); form.addEventListener('submit', (e) => e.preventDefault());
+  document.querySelector('[data-reset]')!.addEventListener('click', () => { cat = ''; q.value = ''; apply(); q.focus(); });
+  const want = new URLSearchParams(location.search).get('category');
+  if (want && buttons.some((b) => b.dataset.c === want)) cat = want;
+  if (cat || q.value) apply(false);
+</script>
+<style>
+  .d { margin-top: 1.75rem; } .list { padding-bottom: var(--space); } .bar { display: grid; gap: 1.5rem 3rem; padding-block: 1.5rem; border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--line); }
+  label, legend { display: block; font-weight: 600; font-size: .9375rem; margin-bottom: .5rem; padding: 0; } fieldset { border: 0; padding: 0; min-width: 0; }
+  input { width: 100%; min-height: 3rem; padding: .5rem .9rem; background: var(--white); border: 1px solid #7b857f; border-radius: 2px; } input::placeholder { color: var(--muted); }
+  .cats { display: flex; flex-wrap: wrap; gap: .5rem; } .cats button { min-height: 2.75rem; padding: .4rem 1rem; border: 1px solid #7b857f; border-radius: 2px; background: none; cursor: pointer; font-size: .9375rem; } .cats button:hover { border-color: var(--forest); background: var(--white); } .cats [aria-pressed=true] { background: var(--forest); border-color: var(--forest); color: var(--ivory); }
+  .count { margin-block: 1.25rem 2rem; font-size: .9375rem; color: var(--muted); } .none { padding-block: 2rem 3rem; } .none .serif { font-size: var(--h3); color: var(--evergreen); } .none .btn { margin-top: 1.25rem; }
+  @media (min-width: 1000px) { .bar { grid-template-columns: 1fr 2.3fr; } } @media (scripting: none) { .bar { display: none; } }
+</style>

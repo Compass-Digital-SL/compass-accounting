@@ -1,0 +1,20 @@
+---
+interface Props { title: string; lead?: string; trail?: { name: string; href: string }[]; tone?: 'ivory' | 'sage' | 'dark' }
+const { title, lead, trail = [], tone = 'ivory' } = Astro.props;
+---
+<div class:list={['ph', tone]}>
+  <div class="wrap">
+    {trail.length > 1 && <nav aria-label="Breadcrumb"><ol>{trail.map((c, i) => <li>{i < trail.length - 1 ? <a href={c.href}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>)}</ol></nav>}
+    <div class:list={[Astro.slots.has('side') ? 'split' : 'pair']}>
+      {Astro.slots.has('side') ? <div><h1>{title}</h1>{lead && <p class="lead">{lead}</p>}<slot /></div>
+        : <><h1>{title}</h1><div>{lead && <p class="lead">{lead}</p>}<slot /></div></>}
+      {Astro.slots.has('side') && <div class="side"><slot name="side" /></div>}
+    </div>
+  </div>
+</div>
+<style>
+  .ph { padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(3.5rem, 6vw, 6rem); }
+  ol { display: flex; flex-wrap: wrap; font-size: .9375rem; margin-bottom: 1.5rem; } li + li::before { content: '/'; margin-inline: .6rem; opacity: .6; } nav a { text-decoration: none; padding-block: .4rem; } nav a:hover { text-decoration: underline; text-underline-offset: .25em; }
+  h1 { max-width: 13ch; } .lead { max-width: 52ch; margin-top: 1.5rem; } .split { display: grid; gap: 3rem; }
+  @media (min-width: 960px) { .pair { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(3rem, 5vw, 5rem); align-items: end; } .pair h1 { font-size: clamp(3rem, 1.2rem + 4.6vw, 5.75rem); max-width: none; } .pair .lead { margin-top: 0; } .split { grid-template-columns: 7fr 5fr; gap: clamp(3rem, 6vw, 6rem); align-items: center; } .split h1 { font-size: clamp(3rem, 1.2rem + 4.6vw, 5.5rem); } }
+</style>

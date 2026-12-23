@@ -1,0 +1,15 @@
+---
+interface Props { title?: string; text?: string; service?: string }
+const { title = 'Start with a conversation.', text = 'Tell us about the business and the question on your mind. You do not need to prepare any figures.', service } = Astro.props;
+---
+<section class="cta dark green" aria-labelledby="cta-title">
+  <div class="wrap">
+    <h2 id="cta-title">{title}</h2>
+    <div><p class="lead">{text}</p><div class="actions"><a class="btn" href={`/contact/${service ? `?service=${service}` : ''}#consultation`}>Book a consultation</a><a class="btn quiet" href="/our-process/">See how we work</a></div></div>
+  </div>
+</section>
+<style>
+  .cta { padding-block: clamp(4.5rem, 9vw, 8rem); } .wrap { display: grid; gap: 2rem 4rem; }
+  h2 { font-size: clamp(2.9rem, 1.6rem + 5vw, 6rem); line-height: .93; } .actions { margin-top: 1.75rem; }
+  @media (min-width: 900px) { .wrap { grid-template-columns: 7fr 5fr; align-items: end; } }
+</style>

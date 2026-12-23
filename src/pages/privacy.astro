@@ -1,0 +1,19 @@
+---
+import Legal from '../layouts/Legal.astro';
+import Draft from '../components/Draft.astro';
+import { site } from '../data/site';
+const live = !!site.formEndpoint;
+---
+<Legal title="Privacy notice" heading="Privacy notice" path="/privacy/" description="What this website collects, what it does with the details in the consultation form, and what you should never send through it." lead="What this website collects, and what it does not.">
+  <h2>Visiting the website</h2>
+  <p>This website sets no cookies and runs no advertising or analytics scripts. Fonts and images come from the website itself. Our hosting provider, Vercel, processes technical information such as your IP address in order to deliver and protect the pages.</p>
+  <h2>The consultation form</h2>
+  {live ? <p>When you send the form, your answers go to the form service that delivers them to us. We use them to reply to your request and for nothing else.</p>
+        : <p>The form is a demonstration. It checks your answers inside your browser. It does not send them anywhere, and they are gone when you close or reload the page.</p>}
+  <h2>What not to send</h2>
+  <p>Never send bank statements, tax letters, identity documents, account numbers or passwords through this website. If you become a client, we agree a secure method with you first.</p>
+  <h2>Links to other websites</h2>
+  <p>Some articles link to official sources. Those websites have their own privacy notices.</p>
+  {site.showDraftNotes && <h2>Before launch</h2>}
+  <Draft>The firm must add its legal name and contact details, how long enquiries are kept, who can see them and how to ask for a copy, a correction or deletion. The notice should be reviewed against Sri Lanka’s Personal Data Protection Act.</Draft>
+</Legal>

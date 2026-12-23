@@ -1,0 +1,10 @@
+---
+import Base from './Base.astro';
+import PageHead from '../components/PageHead.astro';
+const { title, heading, description, path, lead } = Astro.props;
+---
+<Base title={title} description={description} trail={[{ name: title, href: path }]}>
+  <PageHead title={heading} lead={lead} />
+  <div class="wrap b"><div class="prose"><slot /></div></div>
+</Base>
+<style>.b { padding-bottom: var(--space); } .prose { border-top: 1.5px solid var(--ink); padding-top: 2rem; } .prose :global(h2:first-child) { margin-top: 0; }</style>

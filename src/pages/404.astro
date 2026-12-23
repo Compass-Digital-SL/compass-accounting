@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found" description="This page does not exist or has moved." noindex dark>
+  <section class="dark"><div class="wrap">
+    <div><h1>This entry does not balance.</h1><p class="lead">The page you asked for is not here. It may have moved, or the address may have a typing error.</p><div class="actions"><a class="btn" href="/">Go to the home page</a><a class="btn quiet" href="/services/">See our services</a></div></div>
+    <dl class="num"><div><dt>Pages requested</dt><dd>1</dd></div><div><dt>Pages found</dt><dd>0</dd></div><div class="t"><dt>Difference</dt><dd>1</dd></div></dl>
+  </div></section>
+</Base>
+<style>
+  section { padding-block: clamp(3rem, 8vw, 7rem) var(--space); } .wrap { display: grid; gap: 3.5rem 5rem; align-items: center; } .lead { margin-block: 1.5rem 2rem; max-width: 40ch; }
+  dl { background: var(--white); color: var(--ink); padding: 1.75rem; max-width: 26rem; width: 100%; } dl div { display: flex; justify-content: space-between; padding-block: .8rem; border-bottom: 1px solid #29302c2e; } .t { font-weight: 650; border-bottom: 5px double var(--ink) !important; border-top: 1.5px solid var(--ink); } dd { font: 400 1.6rem/1 var(--serif); }
+  @media (min-width: 900px) { .wrap { grid-template-columns: 7fr 5fr; } }
+</style>

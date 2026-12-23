@@ -1,0 +1,75 @@
+---
+// Every illustration on the site. Labels are drawn on the marks, brass marks the one thing to look at,
+// and figures come from data/figures.ts so they always add up.
+import { cashbook, fmt, months, statement } from '../data/figures';
+interface Props { name: string; alt: string; dark?: boolean }
+const { name, alt, dark = false } = Astro.props;
+
+const max = 512800;
+const wf = (() => { let left = 0; const k = 400 / statement[0].amount; return statement.map((l, i) => { const total = i === 0 || !!l.kind, w = Math.abs(l.amount) * k; if (total) { left = w; return { ...l, x: 0, w, total }; } left -= w; return { ...l, x: left, w, total }; }); })();
+const weeks = [540, 610, 480, 390, 455, 320, 180, 95, 240, 330, 290, 410, 505];
+const px = (m: number) => 14 + m * 73, py = (v: number) => 104 - v * .43;
+const step = (vals: number[]) => vals.map((v, i) => (i ? `H${px(i)}V${py(v)}` : `M${px(0)} ${py(v)}`)).join('');
+const inst = [['15 Aug', 90], ['15 Nov', 150], ['15 Feb', 210], ['15 May', 270]] as const;
+const cycle = ['Close the books', 'Report and review', 'Pay suppliers and staff', 'Update the forecast'];
+const box: Record<string, string> = { ledger: '0 0 400 430', payroll: '0 0 400 252', months: '0 0 400 226', balance: '0 0 400 262', taxyear: '0 0 400 214', cycle: '0 0 400 236', waterfall: '0 0 400 318', profitcash: '0 0 400 262', weeks: '0 0 400 214', retention: '0 0 400 168' };
+if (!box[name]) throw new Error(`No figure called ${name}`);
+---
+<svg class:list={['fig', { fd: dark }]} viewBox={box[name]} role="img" aria-label={alt}>
+  {name === 'ledger' && <g>
+    <text class="m" y="14">June</text><text class="m" x="222" y="14">Document</text><text class="m e" x="400" y="14">LKR</text><path class="l" d="M0 26h400" />
+    {cashbook.map(([d, t, ref, a], i) => <g transform={`translate(0 ${54 + i * 36})`}><text class="m">{d.replace(' Jun', '')}</text><text x="30">{t}</text>{ref && <><circle class="h" cx="226" cy="-4.5" r="3.5" /><text x="237" class="m">{ref}</text></>}<text class="e" x="400">{fmt(a)}</text>{i < 8 && <path class="l" d="M0 13h400" />}</g>)}
+    <path class="s" d="M306 356h94M306 394h94M306 399h94" /><text x="30" y="382">Agrees with the bank</text><text class="b e" x="400" y="382">309,050</text>
+  </g>}
+  {name === 'payroll' && <g>
+    <text class="m" y="14">The employee</text><rect class="a" y="26" width="320" height="34" /><rect class="h" x="322" y="26" width="25.8" height="34" />
+    <text y="82"><tspan class="b">92,000</tspan> before income tax</text><text class="e" x="400" y="82">EPF <tspan class="b">8,000</tspan></text>
+    <path class="l" d="M0 112h400" />
+    <text class="m" y="142">The employer</text><rect class="a" y="154" width="347.8" height="34" /><rect class="h" x="349.8" y="154" width="38.7" height="34" /><rect class="c" x="390.5" y="154" width="9.5" height="34" />
+    <text y="210"><tspan class="b">100,000</tspan> earnings</text><text class="e" x="400" y="210">EPF <tspan class="b">12,000</tspan></text><text class="e" x="400" y="232">ETF <tspan class="b">3,000</tspan></text><text y="232">Total cost <tspan class="b">115,000</tspan></text>
+  </g>}
+  {name === 'months' && <g>
+    {months.map(([m, v], i) => <g><title>{`${m}: ${fmt(v)}`}</title><rect class={v === max ? 'h' : 'a'} x={i * 34} y={196 - v / max * 160} width="26" height={v / max * 160} /><text class="m c0" x={i * 34 + 13} y="216">{m[0]}</text></g>)}
+    <path class="s" d="M0 196h400" /><text class="b c0" x="285" y="28">512,800</text>
+  </g>}
+  {name === 'balance' && <g>
+    <rect class="a" width="180" height="224" /><rect class="c" x="220" width="180" height="78" /><rect class="a" x="220" y="80" width="180" height="144" />
+    <text class="on" x="16" y="30">Assets</text><text class="on big" x="16" y="206">3,640,000</text><text class="onc" x="236" y="30">Liabilities</text><text class="onc big" x="236" y="62">1,285,000</text><text class="on" x="236" y="110">Equity</text><text class="on big" x="236" y="206">2,355,000</text>
+    <text class="eq c0" x="200" y="124">=</text><path class="s" d="M0 236h180M0 241h180M220 236h180M220 241h180" /><text class="m" y="260">What the business has</text><text class="m" x="220" y="260">Who has a claim on it</text>
+  </g>}
+  {name === 'taxyear' && <g>
+    <rect class="a" y="150" width="240" height="30" /><rect class="c" x="242" y="150" width="158" height="30" /><text class="on" x="12" y="170">Year of assessment 2026/27</text>
+    {inst.map(([d, x]) => <g><path class="s" d={`M${x} 150V112`} /><circle class="a" cx={x} cy="112" r="5" /><text class="c0" x={x} y="96">{d}</text></g>)}
+    <text class="m" x="69" y="74">Four instalments</text>
+    <path class="s" d="M360 150V58M395 150V16" /><circle class="h" cx="360" cy="58" r="5" /><circle class="h" cx="395" cy="16" r="5" /><text class="e" x="348" y="54">Final payment</text><text class="e m" x="348" y="70">30 Sep</text><text class="e" x="382" y="14">Return</text><text class="e m" x="382" y="30">30 Nov</text>
+    <text class="m" y="202">1 Apr 2026</text><text class="m e" x="240" y="202">31 Mar 2027</text><text class="m e" x="400" y="202">Nov 2027</text>
+  </g>}
+  {name === 'cycle' && <g>
+    {[0, 1, 2, 3].map((i) => <g><text class="m" x={i * 101} y="14">{`Week ${i + 1}`}</text><rect class={i === 1 ? 'h' : 'a'} x={i * 101} y={34 + i * 34} width="97" height="24" />{i < 2 ? <text x={i * 101 + 107} y={51 + i * 34}>{cycle[i]}</text> : <text class="e" x={i * 101 - 11} y={51 + i * 34}>{cycle[i]}</text>}</g>)}
+    <rect class="c" y="176" width="400" height="24" /><text class="onc" x="10" y="193">Bookkeeping, all month</text><path class="s" d="M0 214h400M0 219h400" />
+  </g>}
+  {name === 'waterfall' && <g>{wf.map((l, i) => <g transform={`translate(0 ${i * 53})`}><text y="16" class={l.total ? 'b' : ''}>{l.label}</text><text class={l.total ? 'b e' : 'e'} x="400" y="16">{fmt(l.amount)}</text><rect class={l.kind === 'final' ? 'h' : l.total ? 'a' : 'c'} x={l.x} y="25" width={l.w} height="15" /></g>)}<path class="s" d="M0 311h400M0 316h400" /></g>}
+  {name === 'profitcash' && <g>
+    <rect class="c" opacity=".55" x={px(2)} y={py(180)} width={px(5) - px(2)} height={py(-300) - py(180)} /><path class="s" d={`M0 ${py(0)}h400`} />
+    <path class="pa" d={step([0, 0, 180, 180, 180, 180])} /><path class="ph" d={step([0, -180, -300, -300, -300, 180])} />
+    <text class="b" x={px(2) + 6} y={py(180) - 9}>Profit +180,000</text><text class="b" x={px(2) + 6} y={py(-300) - 10}>Cash (300,000)</text><text class="m" x={px(2) + 6} y={py(0) - 8}>The gap to plan for</text><circle class="a" cx={px(5)} cy={py(180)} r="5" />
+    {['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'].map((m, i) => <text class={i ? (i === 5 ? 'm e' : 'm c0') : 'm'} x={i ? (i === 5 ? 392 : px(i)) : 0} y="258">{m}</text>)}
+  </g>}
+  {name === 'weeks' && <g>{weeks.map((v, i) => <g><title>{`Week ${i + 1}: ${v} thousand`}</title><rect class={i === 7 ? 'h' : 'a'} x={i * 31} y={186 - v * .26} width="24" height={v * .26} />{[0, 7, 12].includes(i) && <text class="b c0" x={i * 31 + 12} y={178 - v * .26}>{v}</text>}<text class="m c0" x={i * 31 + 12} y="206">{i + 1}</text></g>)}<path class="s" d="M0 186h400" /></g>}
+  {name === 'retention' && <g>
+    <text class="b" y="16">Sale and invoice</text><text class="m" y="36">12 June 2026</text><text class="b c0" x="300" y="16">Keep until at least</text><text class="m c0" x="300" y="36">12 June 2031</text>
+    {[0, 1, 2, 3, 4].map((i) => <><rect class="a" x={i * 60} y="74" width="58" height="34" /><text class="on c0" x={i * 60 + 29} y="96">{i + 1}</text></>)}
+    <path class="s" d="M0 48v60M299 48v60" /><rect class="dash" x="301" y="75" width="98" height="32" /><circle class="h" cx="299" cy="52" r="5" /><circle class="a" cx="1" cy="52" r="5" /><text class="m e" x="400" y="132">Longer if a tax assessment</text><text class="m e" x="400" y="151">or dispute is still open</text><text class="m" y="132">Years</text>
+  </g>}
+</svg>
+<style>
+  .fig { --a: var(--forest); --c: #B9CBBB; --h: #8F7038; --t: var(--ink); --m: var(--muted); --s: var(--ink); --l: #29302c2e; --on: var(--ivory); width: 100%; height: auto; overflow: visible; font: 400 14px/1 var(--sans); font-variant-numeric: tabular-nums; }
+  :global(.sage) .fig { --c: #8FAD98; }
+  .fd { --a: #DCE5DA; --c: #6C8C7C; --h: var(--brass); --t: var(--ivory); --m: #A9B8AF; --s: #f6f4ec99; --l: #f6f4ec33; --on: var(--evergreen); }
+  @media (max-width: 599px) { .fig { font-size: 15px; } }
+  text { fill: var(--t); } .m { fill: var(--m); } .b { font-weight: 650; } .e { text-anchor: end; } .c0 { text-anchor: middle; }
+  .a { fill: var(--a); } .c { fill: var(--c); } .h { fill: var(--h); } .on { fill: var(--on); } .onc { fill: var(--evergreen); } .fd .onc { fill: #fff; }
+  .big { font: 400 25px/1 var(--serif); } .eq { font: 400 44px/1 var(--serif); }
+  .s { stroke: var(--s); stroke-width: 1.4; fill: none; } .l { stroke: var(--l); fill: none; } .dash { fill: none; stroke: var(--m); stroke-dasharray: 4 4; }
+  .pa, .ph { fill: none; stroke-width: 3; stroke: var(--a); } .ph { stroke: var(--h); }
+</style>

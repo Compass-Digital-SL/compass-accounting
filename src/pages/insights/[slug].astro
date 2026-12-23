@@ -1,0 +1,45 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Figure from '../../components/Figure.astro';
+import ArticleList from '../../components/ArticleList.astro';
+import Cta from '../../components/Cta.astro';
+import Draft from '../../components/Draft.astro';
+import { service } from '../../data/services';
+import { site } from '../../data/site';
+export async function getStaticPaths() { const all = await getCollection('insights'); return all.map((post) => ({ params: { slug: post.id }, props: { post, related: post.data.related.map((id) => { const p = all.find((x) => x.id === id); if (!p) throw new Error(`No article ${id}`); return p; }) } })); }
+const { post, related } = Astro.props, a = post.data, { Content } = await render(post), s = service(a.service);
+if (!s) throw new Error(`${post.id}: no service ${a.service}`);
+const day = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }), iso = (d: Date) => d.toISOString().slice(0, 10);
+const minutes = Math.max(2, Math.round((post.body?.split(/\s+/).length ?? 0) / 210)), url = new URL(Astro.url.pathname, Astro.site).href;
+const trail = [{ name: 'Insights', href: '/insights/' }, { name: a.title, href: `/insights/${post.id}/` }];
+const data = [{ '@type': 'Article', headline: a.title, description: a.summary, datePublished: iso(a.date), dateModified: iso(a.updated), articleSection: a.category, inLanguage: 'en', mainEntityOfPage: url, image: new URL(`/og/insights-${post.id}.jpg`, Astro.site).href, author: { '@type': 'Organization', name: a.author, url: new URL('/about/', Astro.site).href } }];
+---
+<Base title={a.title} description={a.summary} type="article" trail={trail} published={a.date} updated={a.updated} data={data}>
+  <article>
+    <header class="wrap">
+      <nav aria-label="Breadcrumb"><ol><li><a href="/insights/">Insights</a></li><li><a href={`/insights/?category=${encodeURIComponent(a.category)}`}>{a.category}</a></li></ol></nav>
+      <h1>{a.title}</h1><p class="lead">{a.summary}</p>
+      <dl><div><dt>Written by</dt><dd>{a.author}</dd></div><div><dt>Published</dt><dd><time datetime={iso(a.date)}>{day(a.date)}</time></dd></div><div><dt>Updated</dt><dd><time datetime={iso(a.updated)}>{day(a.updated)}</time></dd></div>{a.checked && <div><dt>Facts checked</dt><dd><time datetime={iso(a.checked)}>{day(a.checked)}</time></dd></div>}<div><dt>Reading time</dt><dd>{minutes} minutes</dd></div></dl>
+    </header>
+    <div class="sage"><figure class="wrap"><div class="f"><Figure name={a.figure} alt={a.figureAlt} /></div><figcaption>{a.caption}</figcaption></figure></div>
+    <div class="wrap body">
+      <div class="prose"><Content /></div>
+      <aside aria-label="About this article">
+        <div><h2>General information only</h2><p>This article does not take your circumstances into account. It is not financial, legal or tax advice. Rules can change after the dates shown, so check with the authority or an adviser before you act.</p>{site.showDraftNotes && <Draft>Awaiting professional review by the firm.</Draft>}</div>
+        {a.sources.length > 0 && <div><h2>Sources</h2><ul>{a.sources.map((x) => <li><a href={x.url} rel="noopener">{x.label}</a></li>)}</ul></div>}
+        <div><h2>Related service</h2><p>{s.short}</p><a class="link" href={`/services/${s.slug}/`}>{s.name}</a></div>
+      </aside>
+    </div>
+  </article>
+  <section class="section white" aria-labelledby="r"><div class="wrap rel"><h2 id="r">Read next</h2><ArticleList items={related} /></div></section>
+  <Cta service={s.slug} />
+</Base>
+<style>
+  header { padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(2.5rem, 4vw, 3.5rem); } ol { display: flex; flex-wrap: wrap; font-size: .9375rem; margin-bottom: 1.5rem; } ol li + li::before { content: '/'; margin-inline: .6rem; opacity: .6; } ol a { text-decoration: none; padding-block: .4rem; } ol a:hover { text-decoration: underline; text-underline-offset: .25em; }
+  h1 { max-width: 15ch; } .lead { max-width: 56ch; margin-top: 1.5rem; } dl { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin-top: 2.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: .9375rem; } dt { color: var(--muted); }
+  figure { padding-block: clamp(2.25rem, 5vw, 4.5rem); display: grid; gap: 1.5rem 4rem; } .f { max-width: 38rem; width: 100%; } figcaption { max-width: 38ch; align-self: end; }
+  .body { padding-block: clamp(3rem, 6vw, 5.5rem) var(--space); display: grid; gap: 3.5rem 5rem; } aside { display: grid; gap: 2rem; align-content: start; font-size: .9375rem; } aside > div { border-top: 1.5px solid var(--ink); padding-top: 1rem; } aside h2 { font: 600 1.0625rem/1.3 var(--sans); letter-spacing: 0; margin-bottom: .5rem; } aside li { padding-block: .45rem; } aside li a { text-underline-offset: .25em; text-decoration-color: var(--brass-ink); } aside :global(.draft) { margin-top: 1rem; } aside .link { margin-top: .5rem; }
+  .rel h2 { margin-bottom: 2.25rem; } .rel :global(.al) { max-width: 54rem; } .rel :global(.p) { background: var(--ivory); } @media (min-width: 640px) { .rel :global(.al) { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 900px) { figure { grid-template-columns: 1.7fr 1fr; } .body { grid-template-columns: minmax(0, 1fr) 20rem; } }
+</style>

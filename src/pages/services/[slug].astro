@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Figure from '../../components/Figure.astro';
+import Faq from '../../components/Faq.astro';
+import ArticleList from '../../components/ArticleList.astro';
+import Cta from '../../components/Cta.astro';
+import Draft from '../../components/Draft.astro';
+import { services } from '../../data/services';
+export const getStaticPaths = () => services.map((s, i) => ({ params: { slug: s.slug }, props: { s, next: services[(i + 1) % services.length] } }));
+const { s, next } = Astro.props;
+const posts = await getCollection('insights'), read = s.articles.map((id) => { const p = posts.find((x) => x.id === id); if (!p) throw new Error(`No article ${id}`); return p; });
+const trail = [{ name: 'Services', href: '/services/' }, { name: s.name, href: `/services/${s.slug}/` }];
+---
+<Base title={s.name} description={s.meta} trail={trail} dark>
+  <PageHead tone="dark" title={s.headline} lead={s.intro} trail={trail}>
+    <div class="actions act"><a class="btn" href={`/contact/?service=${s.slug}#consultation`}>Book a consultation</a></div>
+    <figure slot="side"><Figure name={s.figure} alt={s.figureAlt} dark /><figcaption class="muted">{s.figure === 'taxyear' ? 'Dates follow the Inland Revenue Act. Confirm them before you act.' : s.figure === 'payroll' ? 'Illustrative earnings of LKR 100,000 at the minimum contribution rates.' : 'Illustrative figures.'}</figcaption></figure>
+  </PageHead>
+
+  <section class="section" aria-labelledby="p"><div class="wrap prob"><h2 id="p">{s.problem.title}</h2><p class="lead">{s.problem.text}</p></div></section>
+
+  <section class="section white" aria-labelledby="i"><div class="wrap two">
+    <div><h2 id="i">What is included</h2><p>The exact scope is agreed with you in writing.</p><Draft>The firm still needs to confirm this scope.</Draft></div>
+    <dl class="inc">{s.included.map((x) => <div><dt class="serif">{x.name}</dt><dd>{x.text}</dd></div>)}</dl>
+  </div></section>
+
+  <section class="section sage" aria-labelledby="h"><div class="wrap">
+    <h2 id="h">How the work runs</h2>
+    <ol class="steps">{s.steps.map((x, i) => <li><span class="serif" aria-hidden="true">{i + 1}</span><h3>{x.name}</h3><p>{x.text}</p></li>)}</ol>
+    <div class="out"><div><h3>What you receive</h3><ul class="ticks">{s.receive.map((x) => <li>{x}</li>)}</ul></div><div><h3>Who it suits</h3><ul>{s.clients.map((x) => <li>{x}</li>)}</ul><a class="link" href="/who-we-help/">See who we help</a></div></div>
+  </div></section>
+
+  <section class="section" aria-labelledby="q"><div class="wrap two"><h2 id="q">Questions about {s.name.toLowerCase()}</h2><Faq items={s.faqs} /></div></section>
+
+  <section class="section white rel" aria-labelledby="r"><div class="wrap"><h2 id="r">Read more on this</h2><ArticleList items={read} /></div></section>
+
+  <Cta service={s.slug} />
+  <nav class="next" aria-label="Next service"><a class="wrap" href={`/services/${next.slug}/`}><span class="muted">Next service</span><span class="serif">{next.name}</span></a></nav>
+</Base>
+<style>
+  .act { margin-top: 2rem; } figcaption { font-size: .9375rem; margin-top: 1.25rem; }
+  .prob { display: grid; gap: 1.5rem 4rem; } .two { display: grid; gap: 2rem 4rem; align-items: start; } .two h2 + p { margin-block: 1.1rem 1.25rem; }
+  .inc { border-top: 1.5px solid var(--ink); border-bottom: 4px double var(--ink); } .inc div { padding-block: 1.3rem 1.2rem; border-top: 1px solid var(--line); display: grid; gap: .3rem 2rem; } .inc div:first-child { border-top: 0; } dt { font-size: 1.6rem; line-height: 1.1; color: var(--evergreen); }
+  .steps { display: grid; gap: 2rem; margin-block: 2.75rem; } .steps span { display: block; font-size: 3.25rem; line-height: 1; color: var(--brass-ink); margin-bottom: .75rem; } .steps p { margin-top: .5rem; max-width: 40ch; }
+  .out { display: grid; gap: 2.25rem 4rem; background: var(--white); padding: clamp(1.5rem, 3vw, 2.5rem); } .out li { padding-block: .55rem; border-bottom: 1px solid var(--line); } .out ul { margin-top: .6rem; } .out .link { margin-top: 1rem; }
+  .ticks li { padding-left: 1.9rem; position: relative; } .ticks li::before { content: ''; position: absolute; left: .15rem; top: 1rem; width: .95rem; height: .5rem; border: solid var(--brass-ink); border-width: 0 0 2px 2px; rotate: -48deg; }
+  .rel h2 { margin-bottom: 2.25rem; } .rel :global(.al) { max-width: 54rem; } @media (min-width: 640px) { .rel :global(.al) { grid-template-columns: 1fr 1fr; } } .rel :global(.p) { background: var(--ivory); }
+  .next { border-top: 0; } .next a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 2rem; padding-block: 2.5rem; text-decoration: none; } .next .serif { font-size: var(--h2); line-height: 1; color: var(--evergreen); } .next a:hover .serif { text-decoration: underline; text-decoration-color: var(--brass); text-decoration-thickness: 2px; text-underline-offset: .15em; }
+  @media (min-width: 620px) { .steps { grid-template-columns: 1fr 1fr; } .out { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 900px) { .prob { grid-template-columns: 1fr 1fr; } .two { grid-template-columns: 5fr 7fr; } .inc div { grid-template-columns: 1fr 1.15fr; align-items: baseline; } }
+  @media (min-width: 1100px) { .steps { grid-template-columns: repeat(4, 1fr); } }
+</style>

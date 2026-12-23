@@ -1,0 +1,13 @@
+---
+import { site } from '../data/site';
+const c = site.contact, tel = c.phone.replace(/[^+\d]/g, '');
+const rows = [
+  { name: 'Email', value: c.email, href: `mailto:${c.email}` }, { name: 'Phone', value: c.phone, href: `tel:${tel}` },
+  ...(c.whatsapp ? [{ name: 'WhatsApp', value: `+${c.whatsapp}`, href: `https://wa.me/${c.whatsapp}` }] : []),
+  { name: 'Office', value: c.address, href: '' }, ...(c.hours ? [{ name: 'Hours', value: c.hours, href: '' }] : []),
+];
+---
+<dl>{rows.map((r) => <div><dt>{r.name}</dt><dd>{r.value ? (r.href ? <a href={r.href}>{r.value}</a> : r.value) : <span class="muted">To be added</span>}</dd></div>)}</dl>
+<style>
+  div { display: grid; grid-template-columns: 5.5rem 1fr; padding-block: .38rem; } dd a { text-underline-offset: .25em; }
+</style>
